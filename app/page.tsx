@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState, useCallback } from 'react'
+import Link from 'next/link'
 import gsap from 'gsap'
 import { clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
@@ -14,9 +15,7 @@ function cn(...inputs: any[]) {
 export interface SocialItem {
   id: string
   label: string
-  href?: string
-  isAction?: boolean
-  walletAddress?: string
+  href: string
   brandColor: string
   glowColor: string
 }
@@ -86,41 +85,11 @@ const SOCIAL_ITEMS: SocialItem[] = [
     glowColor: 'rgba(240, 246, 252, 0.3)',
   },
   {
-    id: 'ethereum',
-    label: 'evm wallet',
-    isAction: true,
-    walletAddress: '0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f',
-    brandColor: '#627EEA',
-    glowColor: 'rgba(98, 126, 234, 0.4)',
-  },
-  {
-    id: 'solana',
-    label: 'solana',
-    isAction: true,
-    walletAddress: 'Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE',
-    brandColor: '#1FDEB0',
-    glowColor: 'rgba(209, 40, 251, 0.4)',
-  },
-  {
-    id: 'tggc',
-    label: 'alpha gc',
-    href: 'https://t.me/notalphagc',
-    brandColor: '#24A1DE',
-    glowColor: 'rgba(36, 161, 222, 0.4)',
-  },
-  {
-    id: 'fomo',
-    label: 'fomo',
-    href: 'https://fomo.family/r/imlast999',
-    brandColor: '#F0F6FC',
-    glowColor: 'rgba(240, 246, 252, 0.3)',
-  },
-  {
-    id: 'axiom',
-    label: 'axiom',
-    href: 'https://axiom.trade/@imlast999',
-    brandColor: '#FFFFFF',
-    glowColor: 'rgba(255, 255, 255, 0.4)',
+    id: 'web3',
+    label: 'web3',
+    href: '/web3',
+    brandColor: '#10B981',
+    glowColor: 'rgba(16, 185, 129, 0.4)',
   },
 ]
 
@@ -140,17 +109,6 @@ const SCATTER_PRESETS = [
 
 function getScatterTransform(index: number) {
   return SCATTER_PRESETS[index % SCATTER_PRESETS.length]
-}
-
-function getSolanaColor(index: number, total: number) {
-  // Gradient from #D128FB (209, 40, 251) to #1FDEB0 (31, 222, 176)
-  const start = [209, 40, 251]
-  const end = [31, 222, 176]
-  const t = total > 1 ? index / (total - 1) : 0
-  const r = Math.round(start[0] + (end[0] - start[0]) * t)
-  const g = Math.round(start[1] + (end[1] - start[1]) * t)
-  const b = Math.round(start[2] + (end[2] - start[2]) * t)
-  return `rgb(${r}, ${g}, ${b})`
 }
 
 interface ItemPos {
@@ -198,10 +156,7 @@ export default function SocialLinksMatrix() {
   const floatRefs = useRef<Map<string, HTMLElement>>(new Map())
   const [positions, setPositions] = useState<Record<string, ItemPos>>({})
   const [heroHeight, setHeroHeight] = useState<number>(850)
-  const [copiedWalletId, setCopiedWalletId] = useState<string | null>(null)
-  const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
-  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const lastWidthRef = useRef<number>(0)
 
   // Mouse & Gyroscope position ref for smooth canvas parallax
@@ -645,48 +600,6 @@ export default function SocialLinksMatrix() {
     })
   }, [positions, mounted])
 
-  // Wallet Copy Handler (EVM & Solana)
-  const handleCopyWallet = (address: string, label: string, id: string) => {
-    const triggerSuccess = () => {
-      setCopiedWalletId(id)
-      setToastMessage(`${label} copied: ${address}`)
-
-      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
-      toastTimeoutRef.current = setTimeout(() => {
-        setCopiedWalletId(null)
-        setToastMessage(null)
-      }, 3000)
-    }
-
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard
-        .writeText(address)
-        .then(triggerSuccess)
-        .catch(() => {
-          fallbackCopy(address)
-          triggerSuccess()
-        })
-    } else {
-      fallbackCopy(address)
-      triggerSuccess()
-    }
-  }
-
-  const fallbackCopy = (text: string) => {
-    try {
-      const textarea = document.createElement('textarea')
-      textarea.value = text
-      textarea.style.position = 'fixed'
-      textarea.style.opacity = '0'
-      document.body.appendChild(textarea)
-      textarea.select()
-      document.execCommand('copy')
-      document.body.removeChild(textarea)
-    } catch (e) {
-      console.warn('Fallback copy error:', e)
-    }
-  }
-
   // Hover scatter letters animation
   const handleMouseEnter = (itemEl: HTMLElement | null) => {
     if (!itemEl) return
@@ -772,9 +685,7 @@ export default function SocialLinksMatrix() {
         {/* Absolute Floating Links Container */}
         <div className="relative w-full" style={{ height: `${Math.max(heroHeight - 90, 600)}px` }}>
           {SOCIAL_ITEMS.map((item) => {
-            const isCopied = copiedWalletId === item.id
-            const currentText = isCopied ? 'copied!' : item.label
-            const letters = currentText.split('')
+            const letters = item.label.split('')
 
             const wordElement = (
               <div
@@ -797,21 +708,12 @@ export default function SocialLinksMatrix() {
                     background:
                       item.id === 'tiktok'
                         ? 'radial-gradient(ellipse at center, rgba(37, 244, 238, 0.3) 0%, rgba(254, 44, 85, 0.3) 60%, transparent 80%)'
-                        : item.id === 'solana'
-                        ? 'radial-gradient(ellipse at center, rgba(209, 40, 251, 0.35) 0%, rgba(31, 222, 176, 0.35) 60%, transparent 80%)'
                         : `radial-gradient(circle, ${item.glowColor} 0%, transparent 70%)`,
                   }}
                 />
 
                 {/* Main word letters with scatter & hover brand color */}
-                <span
-                  className={cn(
-                    'fancy-word inline-flex items-center text-4xl sm:text-5xl md:text-6xl font-medium lowercase tracking-normal transition-colors duration-250',
-                    isCopied
-                      ? 'text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]'
-                      : 'text-white'
-                  )}
-                >
+                <span className="fancy-word inline-flex items-center text-4xl sm:text-5xl md:text-6xl font-medium lowercase tracking-normal transition-colors duration-250 text-white">
                   {letters.map((char, i) => {
                     let hoverColor = 'group-hover:text-[var(--brand-color)]'
                     if (item.id === 'tiktok') {
@@ -819,8 +721,6 @@ export default function SocialLinksMatrix() {
                         i < 3
                           ? 'group-hover:text-[#25F4EE]'
                           : 'group-hover:text-[#FE2C55]'
-                    } else if (item.id === 'solana') {
-                      hoverColor = 'group-hover:text-[var(--solana-char-color)]'
                     }
                     return (
                       <span key={i} className="scatter-outer inline-block">
@@ -830,11 +730,6 @@ export default function SocialLinksMatrix() {
                               'inline-block transition-colors duration-200',
                               hoverColor
                             )}
-                            style={
-                              item.id === 'solana'
-                                ? ({ '--solana-char-color': getSolanaColor(i, letters.length) } as React.CSSProperties)
-                                : undefined
-                            }
                           >
                             {char === ' ' ? '\u00A0' : char}
                           </span>
@@ -864,18 +759,17 @@ export default function SocialLinksMatrix() {
                 handleMouseLeave(e.currentTarget),
             }
 
-            if (item.isAction && item.walletAddress) {
+            if (item.href.startsWith('/')) {
               return (
-                <button
+                <Link
                   key={item.id}
-                  type="button"
-                  onClick={() => handleCopyWallet(item.walletAddress!, item.label, item.id)}
-                  className="outline-none focus:outline-none cursor-pointer bg-transparent border-none p-0 m-0 text-left z-10"
-                  aria-label={`copy ${item.label} address`}
+                  href={item.href}
+                  className="outline-none focus:outline-none no-underline block text-left z-10"
+                  aria-label={`open ${item.label}`}
                   {...commonProps}
                 >
                   {wordElement}
-                </button>
+                </Link>
               )
             }
 
@@ -951,19 +845,6 @@ export default function SocialLinksMatrix() {
           <span>{new Date().getFullYear()}</span>
         </div>
       </footer>
-
-      {/* Floating Toast for Ethereum Copy */}
-      <div
-        className={cn(
-          'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2 rounded-xl backdrop-blur-md bg-zinc-900/90 border border-emerald-500/30 text-emerald-400 shadow-xl transition-all duration-300 font-mono text-xs',
-          toastMessage
-            ? 'opacity-100 translate-y-0'
-            : 'opacity-0 translate-y-3 pointer-events-none'
-        )}
-      >
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-        <span>{toastMessage}</span>
-      </div>
     </main>
   )
 }
