@@ -18,6 +18,8 @@ export type TiltStackCard = {
   priceNote?: string
   cta?: string
   href?: string
+  /** Optional rendering mode: "cover" (full-bleed banner) or "logo" (framed logo on dark card). */
+  imageMode?: "cover" | "logo"
   /** Tint for the chip dots and the button. */
   accent?: string
 }
@@ -83,6 +85,10 @@ const CSS =
   "box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 0 0 1px rgba(255,255,255,.08),0 50px 90px -40px rgba(0,0,0,.85),0 18px 40px -20px rgba(0,0,0,.65)}" +
   ".tss-card>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;transform:scale(1.06)}" +
   ".tss-card::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(6,7,12,.88) 0%,rgba(6,7,12,.62) 45%,rgba(6,7,12,.15) 80%),linear-gradient(0deg,rgba(6,7,12,.72),rgba(6,7,12,0) 50%)}" +
+  ".tss-card--logo{background:radial-gradient(circle at 78% 36%,rgba(220,38,38,.22),transparent 58%),#0c0c0e}" +
+  ".tss-card--logo::before{background:linear-gradient(90deg,rgba(6,7,12,.92) 0%,rgba(6,7,12,.45) 55%,rgba(6,7,12,.1) 100%)}" +
+  ".tss-logo-wrap{position:absolute;top:clamp(74px,8vw,94px);right:clamp(22px,3.4vw,44px);z-index:2;width:clamp(160px,28vw,320px);aspect-ratio:16/10;border-radius:18px;background:#fff;padding:clamp(12px,2vw,22px);display:flex;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.15);pointer-events:none}" +
+  ".tss-logo-wrap img{width:100%;height:100%;object-fit:contain;display:block}" +
   ".tss-shade{position:absolute;inset:0;z-index:4;background:#05060a;opacity:0;pointer-events:none}" +
   ".tss-body{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,3.4vw,44px)}" +
   ".tss-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}" +
@@ -105,7 +111,7 @@ const CSS =
   ".tss-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}" +
   ".tss-cta svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}" +
   ".tss-cta:hover svg{transform:translateX(3px)}" +
-  "@media (max-width:640px){.tss-bottom{flex-direction:column;align-items:flex-start;gap:18px}.tss-buy{text-align:left;display:flex;align-items:center;gap:16px;width:100%;justify-content:space-between}.tss-note{margin:6px 0 0}" +
+  "@media (max-width:640px){.tss-bottom{flex-direction:column;align-items:flex-start;gap:18px}.tss-buy{text-align:left;display:flex;align-items:center;gap:16px;width:100%;justify-content:space-between}.tss-note{margin:6px 0 0}.tss-logo-wrap{top:auto;bottom:auto;right:18px;top:76px;width:140px;padding:10px;border-radius:12px}" +
   ".tss-card::before{background:linear-gradient(0deg,rgba(6,7,12,.92) 0%,rgba(6,7,12,.68) 55%,rgba(6,7,12,.15) 100%)}.tss-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tss-head{flex-direction:column;align-items:flex-start;gap:14px}.tss-card{border-radius:24px}}" +
   "@media (prefers-reduced-motion:reduce){.tss-cta,.tss-cta svg{transition:none}}"
 
@@ -210,10 +216,11 @@ export default function TiltStackScroll({
         <div className="tss-deck">
           {cards.map((c, i) => {
             const isExternal = c.href?.startsWith("http")
+            const isLogo = c.imageMode === "logo"
             return (
               <article
                 key={c.title + i}
-                className="tss-card"
+                className={"tss-card" + (isLogo ? " tss-card--logo" : "")}
                 ref={(el) => {
                   els.current[i] = el
                 }}
@@ -221,7 +228,13 @@ export default function TiltStackScroll({
                 aria-roledescription="slide"
                 aria-label={pad2(i + 1) + " of " + pad2(n) + ": " + c.title}
               >
-                <img src={c.image} alt={c.alt ?? ""} draggable={false} loading={i < 2 ? "eager" : "lazy"} />
+                {isLogo ? (
+                  <div className="tss-logo-wrap">
+                    <img src={c.image} alt={c.alt ?? ""} draggable={false} loading={i < 2 ? "eager" : "lazy"} />
+                  </div>
+                ) : (
+                  <img src={c.image} alt={c.alt ?? ""} draggable={false} loading={i < 2 ? "eager" : "lazy"} />
+                )}
                 <div className="tss-body">
                   <div className="tss-top">
                     <span className="tss-num">{pad2(i + 1)}</span>

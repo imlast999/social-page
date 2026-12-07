@@ -8,8 +8,8 @@ const PROJECT_CARDS: TiltStackCard[] = [
     kicker: 'Quantitative Systems / Algo Trading',
     description:
       'Research-first quantitative trading platform for MetaTrader 5. Build, validate, and deploy systematic trading strategies using backtesting, walk-forward analysis, Monte Carlo simulation, exit research, live execution, and real-time monitoring.',
-    image: '/images/project_lastedge.jpg',
-    alt: 'LastEdge quantitative trading equity curves and Monte Carlo telemetry',
+    image: '/images/cf6d6e13-82b4-432e-b276-36620e8c4036.png',
+    alt: 'LastEdge official banner — Research. Validate. Execute.',
     tags: ['Python', 'TypeScript', 'MetaTrader 5', 'Backtesting', 'Strategy Lab'],
     price: 'MT5',
     priceNote: 'ACTIVE REPOSITORY',
@@ -22,14 +22,15 @@ const PROJECT_CARDS: TiltStackCard[] = [
     kicker: 'Co-Founder & Lead Engineer · Syndicate Hub',
     description:
       'Official luxury Web3 syndicate ecosystem featuring a step-by-step EVM Whitelist Engine, an interactive 10-character multimedia Lore Universe, an in-house 60 FPS HTML5 Canvas arcade game ("Bankscape"), and an anti-sybil IP-locked global leaderboard backed by Neon Serverless Postgres.',
-    image: '/images/project_sharks.jpg',
-    alt: 'Millionaire Sharks luxury obsidian and gold vault atmosphere',
+    image: '/images/Gemini_Generated_Image_vzwa4tvzwa4tvzwa.jpeg',
+    imageMode: 'logo',
+    alt: 'Millionaire Sharks official logo',
     tags: ['React 19', 'Canvas 2D Engine', 'Web Audio API', 'Neon Postgres', 'Vercel Serverless'],
     price: 'LIVE',
     priceNote: 'PORTAL & GAME',
     cta: 'Launch portal',
     href: 'https://millionairesharks.com',
-    accent: '#F0C75E',
+    accent: '#dc2626',
   },
   {
     title: 'SpotifyUI',
@@ -37,11 +38,11 @@ const PROJECT_CARDS: TiltStackCard[] = [
     description:
       'Custom Android application that revamps your mobile UI into a dedicated, distraction-free minimalist MP3 player with a sleek, music-centric aesthetic and offline local audio indexing.',
     image: '/images/project_spotifyui.jpg',
-    alt: 'SpotifyUI minimalist dark audio visualizer background',
+    alt: 'SpotifyUI minimalist dark emerald audio visualizer background',
     tags: ['Android', 'Kotlin', 'Audio Player', 'UI/UX Design', 'Minimalist'],
     price: 'WIP',
     priceNote: 'IN CRAFTING',
-    accent: '#a855f7',
+    accent: '#1ED760',
   },
 ]
 

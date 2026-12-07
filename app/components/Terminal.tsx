@@ -135,23 +135,6 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         }, 250)
         break
 
-      case 'void':
-      case 'enter void':
-      case 'warp void':
-        newHistory.push({
-          id: `out-${Date.now()}`,
-          type: 'output',
-          content: (
-            <div className="text-purple-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
-              [void] initiating sub-quantum warp... entering /void adventure
-            </div>
-          ),
-        })
-        setTimeout(() => {
-          window.location.href = '/void'
-        }, 250)
-        break
-
       case 'about':
       case 'whoami':
         newHistory.push({
@@ -276,8 +259,6 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         })
         break
 
-      case 'sudo void-root-999':
-      case 'sudo void999':
       case 'sudo root':
         setIsGodMode(true)
         newHistory.push({
