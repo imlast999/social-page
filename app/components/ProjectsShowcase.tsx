@@ -9,6 +9,7 @@ const PROJECT_CARDS: TiltStackCard[] = [
     description:
       'Research-first quantitative trading platform for MetaTrader 5. Build, validate, and deploy systematic trading strategies using backtesting, walk-forward analysis, Monte Carlo simulation, exit research, live execution, and real-time monitoring.',
     image: '/images/cf6d6e13-82b4-432e-b276-36620e8c4036.png',
+    imageMode: 'contain',
     alt: 'LastEdge official banner — Research. Validate. Execute.',
     tags: ['Python', 'TypeScript', 'MetaTrader 5', 'Backtesting', 'Strategy Lab'],
     price: 'MT5',
@@ -22,9 +23,9 @@ const PROJECT_CARDS: TiltStackCard[] = [
     kicker: 'Co-Founder & Lead Engineer · Syndicate Hub',
     description:
       'Official luxury Web3 syndicate ecosystem featuring a step-by-step EVM Whitelist Engine, an interactive 10-character multimedia Lore Universe, an in-house 60 FPS HTML5 Canvas arcade game ("Bankscape"), and an anti-sybil IP-locked global leaderboard backed by Neon Serverless Postgres.',
-    image: '/images/Gemini_Generated_Image_vzwa4tvzwa4tvzwa.jpeg',
+    image: '/images/millionaire_sharks_banner.png',
     imageMode: 'logo',
-    alt: 'Millionaire Sharks official logo',
+    alt: 'Millionaire Sharks official transparent banner',
     tags: ['React 19', 'Canvas 2D Engine', 'Web Audio API', 'Neon Postgres', 'Vercel Serverless'],
     price: 'LIVE',
     priceNote: 'PORTAL & GAME',

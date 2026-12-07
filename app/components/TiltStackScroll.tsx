@@ -18,8 +18,8 @@ export type TiltStackCard = {
   priceNote?: string
   cta?: string
   href?: string
-  /** Optional rendering mode: "cover" (full-bleed banner) or "logo" (framed logo on dark card). */
-  imageMode?: "cover" | "logo"
+  /** Optional rendering mode: "cover" (full-bleed), "contain" (full banner without cropping), or "logo" (transparent PNG banner). */
+  imageMode?: "cover" | "contain" | "logo"
   /** Tint for the chip dots and the button. */
   accent?: string
 }
@@ -66,15 +66,15 @@ export const toTransform = (q: Pose) =>
 export const pad2 = (n: number) => (n < 10 ? "0" : "") + n
 // #endregion
 
-const SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif'
-const MONO = 'var(--font-geist-mono),ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace'
+const SANS = 'var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+const MONO = 'var(--font-geist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace'
 
 const CSS =
   ".tss-track{position:relative;width:100%}" +
   ".tss-stage{position:sticky;top:0;display:flex;flex-direction:column;overflow:hidden;background:transparent;color:var(--color-foreground,#ededed);box-sizing:border-box;padding:clamp(24px,4vh,48px) 16px clamp(24px,4vh,44px)}" +
   ".tss-head{position:relative;z-index:5;width:100%;max-width:1040px;margin:0 auto 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}" +
   ".tss-eyebrow{font:500 11px/1 " + MONO + ";letter-spacing:.2em;text-transform:uppercase;color:var(--color-muted-foreground,#a1a1aa);margin:0 0 12px}" +
-  ".tss-h{font:400 clamp(30px,5.2vw,56px)/.98 " + SERIF + ";letter-spacing:-.02em;margin:0;max-width:18ch}" +
+  ".tss-h{font:500 clamp(30px,5.2vw,54px)/1.02 " + SANS + ";letter-spacing:-.03em;margin:0;max-width:18ch}" +
   ".tss-h span{display:inline-block}" +
   ".tss-count{flex:none;font:500 12px/1 " + MONO + ";letter-spacing:.12em;color:var(--color-muted-foreground,#a1a1aa);display:flex;align-items:center;gap:12px}" +
   ".tss-count b{font-weight:500;color:var(--color-foreground,#ededed);font-size:22px;letter-spacing:0}" +
@@ -85,24 +85,26 @@ const CSS =
   "box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 0 0 1px rgba(255,255,255,.08),0 50px 90px -40px rgba(0,0,0,.85),0 18px 40px -20px rgba(0,0,0,.65)}" +
   ".tss-card>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;transform:scale(1.06)}" +
   ".tss-card::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(6,7,12,.88) 0%,rgba(6,7,12,.62) 45%,rgba(6,7,12,.15) 80%),linear-gradient(0deg,rgba(6,7,12,.72),rgba(6,7,12,0) 50%)}" +
-  ".tss-card--logo{background:radial-gradient(circle at 78% 36%,rgba(220,38,38,.22),transparent 58%),#0c0c0e}" +
-  ".tss-card--logo::before{background:linear-gradient(90deg,rgba(6,7,12,.92) 0%,rgba(6,7,12,.45) 55%,rgba(6,7,12,.1) 100%)}" +
-  ".tss-logo-wrap{position:absolute;top:clamp(74px,8vw,94px);right:clamp(22px,3.4vw,44px);z-index:2;width:clamp(160px,28vw,320px);aspect-ratio:16/10;border-radius:18px;background:#fff;padding:clamp(12px,2vw,22px);display:flex;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.15);pointer-events:none}" +
-  ".tss-logo-wrap img{width:100%;height:100%;object-fit:contain;display:block}" +
+  ".tss-card--contain{background:#111516}" +
+  ".tss-card--contain>img{object-fit:contain;object-position:center center;transform:none}" +
+  ".tss-card--logo{background:radial-gradient(circle at 76% 34%,rgba(220,38,38,.28),transparent 58%),#0c0c0e}" +
+  ".tss-card--logo::before{background:linear-gradient(90deg,rgba(6,7,12,.88) 0%,rgba(6,7,12,.45) 55%,rgba(6,7,12,.08) 100%)}" +
+  ".tss-logo-wrap{position:absolute;top:clamp(74px,8vw,96px);right:clamp(22px,3.4vw,44px);z-index:2;width:clamp(200px,34vw,420px);display:flex;align-items:center;justify-content:center;pointer-events:none}" +
+  ".tss-logo-wrap img{width:100%;height:auto;object-fit:contain;display:block;filter:drop-shadow(0 12px 32px rgba(220,38,38,.32))}" +
   ".tss-shade{position:absolute;inset:0;z-index:4;background:#05060a;opacity:0;pointer-events:none}" +
   ".tss-body{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,3.4vw,44px)}" +
   ".tss-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}" +
-  ".tss-num{font:400 clamp(56px,9vw,112px)/.8 " + SERIF + ";letter-spacing:-.04em;color:rgba(255,255,255,.92);font-feature-settings:'lnum'}" +
+  ".tss-num{font:500 clamp(52px,8.5vw,104px)/.82 " + SANS + ";letter-spacing:-.04em;color:rgba(255,255,255,.92);font-feature-settings:'lnum'}" +
   ".tss-kick{font:500 11px/1 " + MONO + ";letter-spacing:.18em;text-transform:uppercase;padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}" +
   ".tss-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:28px}" +
   ".tss-copy{max-width:520px}" +
-  ".tss-title{font:400 clamp(32px,4.6vw,58px)/.96 " + SERIF + ";letter-spacing:-.02em;margin:0 0 14px}" +
-  ".tss-desc{font:400 clamp(14px,1.3vw,16px)/1.55 var(--font-geist-sans),ui-sans-serif,system-ui,sans-serif;color:rgba(255,255,255,.78);margin:0 0 18px}" +
+  ".tss-title{font:600 clamp(32px,4.6vw,56px)/.98 " + SANS + ";letter-spacing:-.03em;margin:0 0 14px}" +
+  ".tss-desc{font:400 clamp(14px,1.3vw,16px)/1.55 " + SANS + ";color:rgba(255,255,255,.78);margin:0 0 18px}" +
   ".tss-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}" +
-  ".tss-tags li{display:flex;align-items:center;gap:7px;font:500 12px/1 var(--font-geist-sans),ui-sans-serif,system-ui,sans-serif;padding:8px 11px;border-radius:999px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.15)}" +
+  ".tss-tags li{display:flex;align-items:center;gap:7px;font:500 12px/1 " + SANS + ";padding:8px 11px;border-radius:999px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.15)}" +
   ".tss-tags li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--tss-accent)}" +
   ".tss-buy{flex:none;text-align:right}" +
-  ".tss-price{font:400 clamp(24px,3vw,38px)/1 " + SERIF + ";letter-spacing:-.02em}" +
+  ".tss-price{font:600 clamp(24px,3vw,36px)/1 " + SANS + ";letter-spacing:-.03em}" +
   ".tss-note{display:block;font:500 11px/1 " + MONO + ";letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:8px 0 16px}" +
   ".tss-cta{display:inline-flex;align-items:center;gap:10px;font:600 14px/1 var(--font-geist-sans),ui-sans-serif,system-ui,sans-serif;color:#0b0b0d;background:var(--tss-accent);padding:14px 18px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;" +
   "box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 24px -10px var(--tss-accent);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}" +
@@ -111,7 +113,7 @@ const CSS =
   ".tss-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}" +
   ".tss-cta svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}" +
   ".tss-cta:hover svg{transform:translateX(3px)}" +
-  "@media (max-width:640px){.tss-bottom{flex-direction:column;align-items:flex-start;gap:18px}.tss-buy{text-align:left;display:flex;align-items:center;gap:16px;width:100%;justify-content:space-between}.tss-note{margin:6px 0 0}.tss-logo-wrap{top:auto;bottom:auto;right:18px;top:76px;width:140px;padding:10px;border-radius:12px}" +
+  "@media (max-width:640px){.tss-bottom{flex-direction:column;align-items:flex-start;gap:18px}.tss-buy{text-align:left;display:flex;align-items:center;gap:16px;width:100%;justify-content:space-between}.tss-note{margin:6px 0 0}.tss-logo-wrap{right:18px;top:76px;width:180px}" +
   ".tss-card::before{background:linear-gradient(0deg,rgba(6,7,12,.92) 0%,rgba(6,7,12,.68) 55%,rgba(6,7,12,.15) 100%)}.tss-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tss-head{flex-direction:column;align-items:flex-start;gap:14px}.tss-card{border-radius:24px}}" +
   "@media (prefers-reduced-motion:reduce){.tss-cta,.tss-cta svg{transition:none}}"
 
@@ -217,10 +219,11 @@ export default function TiltStackScroll({
           {cards.map((c, i) => {
             const isExternal = c.href?.startsWith("http")
             const isLogo = c.imageMode === "logo"
+            const isContain = c.imageMode === "contain"
             return (
               <article
                 key={c.title + i}
-                className={"tss-card" + (isLogo ? " tss-card--logo" : "")}
+                className={"tss-card" + (isLogo ? " tss-card--logo" : isContain ? " tss-card--contain" : "")}
                 ref={(el) => {
                   els.current[i] = el
                 }}
