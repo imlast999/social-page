@@ -753,7 +753,7 @@ export default function SocialLinksMatrix() {
   return (
     <main
       ref={containerRef}
-      className="relative min-h-screen w-full bg-[#050508] overflow-x-hidden select-none"
+      className="relative min-h-screen w-full bg-[#050508] overflow-x-clip select-none"
     >
       {/* Interactive Space Background Canvas (Fixed behind all sections) */}
       <canvas
