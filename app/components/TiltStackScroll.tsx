@@ -141,21 +141,33 @@ export default function TiltStackScroll({
     let p = 0
 
     const paint = () => {
+      const activeIdx = Math.round(p)
       for (let i = 0; i < n; i++) {
         const el = els.current[i]
         if (!el) continue
         const q = pose(p, i, reduced)
         el.style.transform = toTransform(q)
         el.style.opacity = String(q.opacity)
+        el.style.pointerEvents = i === activeIdx ? "auto" : "none"
         const sh = shades.current[i]
         if (sh) sh.style.opacity = String(q.shade)
       }
-      const idx = Math.round(p)
-      if (idx !== last && count.current) {
-        last = idx
-        count.current.textContent = pad2(idx + 1)
+      if (activeIdx !== last && count.current) {
+        last = activeIdx
+        count.current.textContent = pad2(activeIdx + 1)
       }
       if (rail.current) rail.current.style.transform = "scaleX(" + (n > 1 ? p / (n - 1) : 1).toFixed(4) + ")"
+    }
+
+    const dwell = 0.35
+    const mapProgress = (progress: number) => {
+      if (n <= 1) return 0
+      const segs = n - 1
+      const scaled = clamp(progress, 0, 1) * segs
+      const k = Math.min(Math.floor(scaled), segs - 1)
+      const u = scaled - k
+      const t = u <= dwell ? 0 : (u - dwell) / (1 - dwell)
+      return k + t
     }
 
     const trigger = ScrollTrigger.create({
@@ -163,10 +175,10 @@ export default function TiltStackScroll({
       start: "top top",
       end: "bottom bottom",
       onUpdate: (self) => {
-        p = self.progress * Math.max(n - 1, 0)
+        p = mapProgress(self.progress)
         paint()
       },
-      snap: snap && !reduced && n > 1 ? { snapTo: 1 / (n - 1), duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: "power2.inOut" } : undefined,
+      snap: snap && !reduced && n > 1 ? { snapTo: 1 / (n - 1), duration: { min: 0.3, max: 0.8 }, delay: 0.2, ease: "power2.inOut" } : undefined,
     })
     paint()
 
@@ -193,7 +205,7 @@ export default function TiltStackScroll({
   }, [n, snap])
 
   return (
-    <div ref={track} className={"tss-track " + className} style={{ height: "calc(" + height + " * " + Math.max(n, 1) + ")" }}>
+    <div ref={track} className={"tss-track " + className} style={{ height: "calc(" + height + " * " + Math.max(n * 1.5, 1) + ")" }}>
       <style>{CSS}</style>
       <section className="tss-stage" style={{ height }} aria-roledescription="carousel" aria-label={heading}>
         <header className="tss-head">

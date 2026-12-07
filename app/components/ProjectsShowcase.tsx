@@ -55,7 +55,7 @@ export default function ProjectsShowcase() {
         eyebrow="Selected Works"
         heading="Actual Projects"
         height="100svh"
-        snap={true}
+        snap={false}
       />
     </section>
   )
