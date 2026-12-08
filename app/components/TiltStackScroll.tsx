@@ -18,6 +18,8 @@ export type TiltStackCard = {
   priceNote?: string
   cta?: string
   href?: string
+  secondaryCta?: string
+  secondaryHref?: string
   /** Optional rendering mode: "cover" (full-bleed), "contain" (full banner without cropping), or "logo" (transparent PNG banner). */
   imageMode?: "cover" | "contain" | "logo"
   /** Tint for the chip dots and the button. */
@@ -106,6 +108,9 @@ const CSS =
   ".tss-buy{flex:none;text-align:right}" +
   ".tss-price{font:600 clamp(24px,3vw,36px)/1 " + SANS + ";letter-spacing:-.03em}" +
   ".tss-note{display:block;font:500 11px/1 " + MONO + ";letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:8px 0 16px}" +
+  ".tss-cta-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}" +
+  ".tss-cta-sec{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 " + SANS + ";color:rgba(255,255,255,.88);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);padding:13px 16px;border-radius:999px;text-decoration:none;cursor:pointer;backdrop-filter:blur(8px);transition:background .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}" +
+  ".tss-cta-sec:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}" +
   ".tss-cta{display:inline-flex;align-items:center;gap:10px;font:600 14px/1 var(--font-geist-sans),ui-sans-serif,system-ui,sans-serif;color:#0b0b0d;background:var(--tss-accent);padding:14px 18px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;" +
   "box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 24px -10px var(--tss-accent);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}" +
   ".tss-cta:hover{transform:translateY(-2px) scale(1.03)}" +
@@ -267,7 +272,7 @@ export default function TiltStackScroll({
                         </ul>
                       )}
                     </div>
-                    {(c.price || c.cta) && (
+                    {(c.price || c.cta || c.secondaryCta) && (
                       <div className="tss-buy">
                         {c.price && (
                           <div>
@@ -275,20 +280,33 @@ export default function TiltStackScroll({
                             {c.priceNote && <span className="tss-note">{c.priceNote}</span>}
                           </div>
                         )}
-                        {c.cta && (
-                          <a
-                            className="tss-cta"
-                            href={c.href ?? "#"}
-                            target={isExternal ? "_blank" : undefined}
-                            rel={isExternal ? "noopener noreferrer" : undefined}
-                            onClick={c.href ? undefined : (e) => e.preventDefault()}
-                          >
-                            {c.cta}
-                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                              <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          </a>
-                        )}
+                        <div className="tss-cta-row">
+                          {c.secondaryCta && (
+                            <a
+                              className="tss-cta-sec"
+                              href={c.secondaryHref ?? "#"}
+                              target={c.secondaryHref?.startsWith("http") ? "_blank" : undefined}
+                              rel={c.secondaryHref?.startsWith("http") ? "noopener noreferrer" : undefined}
+                              onClick={c.secondaryHref ? undefined : (e) => e.preventDefault()}
+                            >
+                              {c.secondaryCta}
+                            </a>
+                          )}
+                          {c.cta && (
+                            <a
+                              className="tss-cta"
+                              href={c.href ?? "#"}
+                              target={isExternal ? "_blank" : undefined}
+                              rel={isExternal ? "noopener noreferrer" : undefined}
+                              onClick={c.href ? undefined : (e) => e.preventDefault()}
+                            >
+                              {c.cta}
+                              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                                <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                            </a>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>

@@ -194,9 +194,9 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
-              [1] LastEdge           Quantitative Trading Platform for MetaTrader 5{'\n'}
-              [2] Millionaire Sharks Syndicate Web3 Hub & Arcade (millionairesharks.com){'\n'}
-              [3] SpotifyUI          Android MP3 Player UI Transformation{'\n\n'}
+              [1] LastEdge           Quantitative Trading Ecosystem for MetaTrader 5{'\n'}
+              [2] Millionaire Sharks Syndicate Web3 Hub & Community Bot (millionairesharks.com){'\n'}
+              [3] cs-arbitrage       Cross-Market Algorithmic Arbitrage & Spread Monitor{'\n\n'}
               navigating to project showcase section...
             </div>
           ),
