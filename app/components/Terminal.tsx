@@ -213,6 +213,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
               instagram  https://instagram.com/imlast999{'\n'}
+              ig dump    https://www.instagram.com/councilhousedog{'\n'}
               twitter/x  https://x.com/imlast999{'\n'}
               tiktok     https://tiktok.com/@imlast999_{'\n'}
               telegram   https://t.me/imlast999{'\n'}

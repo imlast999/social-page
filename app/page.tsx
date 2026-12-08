@@ -18,6 +18,10 @@ export interface SocialItem {
   href: string
   brandColor: string
   glowColor: string
+  subLink?: {
+    label: string
+    href: string
+  }
 }
 
 const SOCIAL_ITEMS: SocialItem[] = [
@@ -27,6 +31,10 @@ const SOCIAL_ITEMS: SocialItem[] = [
     href: 'https://instagram.com/imlast999',
     brandColor: '#E1306C',
     glowColor: 'rgba(225, 48, 108, 0.35)',
+    subLink: {
+      label: 'ig dump',
+      href: 'https://www.instagram.com/councilhousedog',
+    },
   },
   {
     id: 'twitter',
@@ -757,6 +765,82 @@ export default function SocialLinksMatrix() {
                 handleMouseEnter(e.currentTarget),
               onMouseLeave: (e: React.MouseEvent<HTMLElement>) =>
                 handleMouseLeave(e.currentTarget),
+            }
+
+            if (item.subLink) {
+              return (
+                <div
+                  key={item.id}
+                  ref={(el) => {
+                    if (el) itemRefs.current.set(item.id, el)
+                    else itemRefs.current.delete(item.id)
+                  }}
+                  style={{
+                    position: 'absolute' as const,
+                    left: positions[item.id] ? `${positions[item.id].x}px` : '50%',
+                    top: positions[item.id] ? `${positions[item.id].y}px` : '50%',
+                    opacity: mounted && positions[item.id] ? 1 : 0,
+                    transition: 'opacity 0.4s ease',
+                  }}
+                  className="z-10"
+                >
+                  <div
+                    ref={(el) => {
+                      if (el) floatRefs.current.set(item.id, el)
+                      else floatRefs.current.delete(item.id)
+                    }}
+                    className="relative inline-block"
+                  >
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="outline-none focus:outline-none no-underline block text-left"
+                      aria-label={`open ${item.label}`}
+                      onMouseEnter={(e) => handleMouseEnter(e.currentTarget)}
+                      onMouseLeave={(e) => handleMouseLeave(e.currentTarget)}
+                    >
+                      <div
+                        className="group relative inline-block cursor-pointer"
+                        style={
+                          {
+                            '--brand-color': item.brandColor,
+                            '--glow-color': item.glowColor,
+                          } as React.CSSProperties
+                        }
+                      >
+                        <div
+                          className="pointer-events-none absolute -inset-6 -z-10 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-400 ease-out"
+                          style={{
+                            background: `radial-gradient(circle, ${item.glowColor} 0%, transparent 70%)`,
+                          }}
+                        />
+                        <span className="fancy-word inline-flex items-center text-4xl sm:text-5xl md:text-6xl font-medium lowercase tracking-normal transition-colors duration-250 text-white">
+                          {letters.map((char, i) => (
+                            <span key={i} className="scatter-outer inline-block">
+                              <span className="scatter-inner inline-block">
+                                <span className="inline-block transition-colors duration-200 group-hover:text-[var(--brand-color)]">
+                                  {char === ' ' ? '\u00A0' : char}
+                                </span>
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      </div>
+                    </a>
+
+                    <a
+                      href={item.subLink.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`open ${item.subLink.label}`}
+                      className="absolute -bottom-4 right-0 text-xs sm:text-sm font-mono lowercase tracking-wider text-zinc-400 hover:text-[#E1306C] transition-colors duration-200 whitespace-nowrap no-underline z-20"
+                    >
+                      {item.subLink.label}
+                    </a>
+                  </div>
+                </div>
+              )
             }
 
             if (item.href.startsWith('/')) {

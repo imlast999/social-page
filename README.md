@@ -3,7 +3,7 @@
 Página minimalista de enlaces sociales interactivos con animación de letras dispersas mediante GSAP y distribución orgánica sin solapamiento.
 
 ## 🔗 Redes incluidas
-- `instagram`
+- `instagram` *(+ `ig dump`: https://www.instagram.com/councilhousedog)*
 - `twitter`
 - `tiktok`
 - `telegram`
