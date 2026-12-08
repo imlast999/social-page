@@ -8,7 +8,7 @@ Página minimalista de enlaces sociales interactivos con animación de letras di
 - `tiktok`
 - `telegram`
 - `twitch`
-- `spotify`
+- `stats.fm`
 - `steam`
 - `roblox`
 - `evm wallet` *(0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f - Copia automática de dirección EVM al portapapeles)*

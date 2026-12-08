@@ -217,7 +217,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
               tiktok     https://tiktok.com/@imlast999_{'\n'}
               telegram   https://t.me/imlast999{'\n'}
               twitch     https://twitch.tv/imlast999{'\n'}
-              spotify    https://open.spotify.com/user/31ezp7nbkqtopvtodymrdipbr22m{'\n'}
+              stats.fm   https://stats.fm/imlast999{'\n'}
               steam      https://steamcommunity.com/id/imlast999{'\n'}
               roblox     https://roblox.com/users/1193901121/profile{'\n'}
               github     https://github.com/imlast999{'\n'}

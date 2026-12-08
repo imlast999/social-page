@@ -57,9 +57,9 @@ const SOCIAL_ITEMS: SocialItem[] = [
     glowColor: 'rgba(145, 70, 255, 0.35)',
   },
   {
-    id: 'spotify',
-    label: 'spotify',
-    href: 'https://open.spotify.com/user/31ezp7nbkqtopvtodymrdipbr22m',
+    id: 'statsfm',
+    label: 'stats.fm',
+    href: 'https://stats.fm/imlast999',
     brandColor: '#1ED760',
     glowColor: 'rgba(30, 215, 96, 0.35)',
   },
