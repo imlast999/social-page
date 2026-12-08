@@ -40,7 +40,7 @@ const PROJECT_CARDS: TiltStackCard[] = [
     kicker: 'Algorithmic Arbitrage / Market Microstructure',
     description:
       'Cross-market algorithmic arbitrage and real-time liquidity spread monitoring system. Continuously scans pricing discrepancies and orderbook spreads across Counter-Strike 2 skin marketplaces to surface deterministic arbitrage opportunities.',
-    image: '/images/project_cs2_arbitrage.jpg',
+    image: '/images/Gemini_Generated_Image_kga0skkga0skkga0.jpeg',
     alt: 'CS2 Market Arbitrage — Counter-Strike 2',
     tags: ['Python', 'Arbitrage', 'Liquidity Spreads', 'Market Data', 'Algorithms'],
     price: 'CS2',
