@@ -33,7 +33,7 @@ const SOCIAL_ITEMS: SocialItem[] = [
     glowColor: 'rgba(225, 48, 108, 0.35)',
     subLink: {
       label: 'ig dump',
-      href: 'https://www.instagram.com/councilhousedog',
+      href: 'https://instagram.com/councilhousedog/',
     },
   },
   {
@@ -834,9 +834,37 @@ export default function SocialLinksMatrix() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`open ${item.subLink.label}`}
-                      className="absolute -bottom-4 right-0 text-xs sm:text-sm font-mono lowercase tracking-wider text-zinc-400 hover:text-[#E1306C] transition-colors duration-200 whitespace-nowrap no-underline z-20"
+                      onMouseEnter={(e) => handleMouseEnter(e.currentTarget)}
+                      onMouseLeave={(e) => handleMouseLeave(e.currentTarget)}
+                      className="absolute -bottom-5 right-0 outline-none focus:outline-none no-underline block text-left z-20"
                     >
-                      {item.subLink.label}
+                      <div
+                        className="group relative inline-block cursor-pointer"
+                        style={
+                          {
+                            '--brand-color': item.brandColor,
+                            '--glow-color': item.glowColor,
+                          } as React.CSSProperties
+                        }
+                      >
+                        <div
+                          className="pointer-events-none absolute -inset-4 -z-10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-400 ease-out"
+                          style={{
+                            background: `radial-gradient(circle, ${item.glowColor} 0%, transparent 70%)`,
+                          }}
+                        />
+                        <span className="fancy-word inline-flex items-center text-sm sm:text-base font-medium lowercase tracking-normal transition-colors duration-250 text-zinc-400">
+                          {item.subLink.label.split('').map((char, i) => (
+                            <span key={i} className="scatter-outer inline-block">
+                              <span className="scatter-inner inline-block">
+                                <span className="inline-block transition-colors duration-200 group-hover:text-[var(--brand-color)]">
+                                  {char === ' ' ? '\u00A0' : char}
+                                </span>
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      </div>
                     </a>
                   </div>
                 </div>
