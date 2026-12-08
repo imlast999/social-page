@@ -41,10 +41,9 @@ const PROJECT_CARDS: TiltStackCard[] = [
     description:
       'Cross-market algorithmic arbitrage and real-time liquidity spread monitoring system. Continuously scans pricing discrepancies and orderbook spreads across Counter-Strike 2 skin marketplaces to surface deterministic arbitrage opportunities.',
     image: '/images/project_cs2_arbitrage.jpg',
-    imageMode: 'contain',
-    alt: 'CS2 Market Arbitrage — Counter-Strike 2 official banner',
+    alt: 'CS2 Market Arbitrage — Counter-Strike 2',
     tags: ['Python', 'Arbitrage', 'Liquidity Spreads', 'Market Data', 'Algorithms'],
-    price: 'ALGO',
+    price: 'CS2',
     priceNote: 'OPEN SOURCE',
     cta: 'View repo',
     href: 'https://github.com/imlast999/cs-arbitrage',
