@@ -196,7 +196,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
               [1] LastEdge           Quantitative Trading Ecosystem for MetaTrader 5{'\n'}
               [2] Millionaire Sharks Syndicate Web3 Hub & Community Bot (millionairesharks.com){'\n'}
-              [3] cs-arbitrage       Cross-Market Algorithmic Arbitrage & Spread Monitor{'\n\n'}
+              [3] CS2 Arbitrage      Cross-Market Algorithmic Arbitrage & Spread Monitor{'\n\n'}
               navigating to project showcase section...
             </div>
           ),
