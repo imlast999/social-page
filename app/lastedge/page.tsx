@@ -368,12 +368,31 @@ export default function LastEdgePage() {
               Get the Android app
             </a>
           </div>
+
+          {/* Section Jump Navigation */}
+          <nav aria-label="LastEdge sections" className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-900 font-mono text-xs">
+            <span className="text-zinc-500 mr-1">jump:</span>
+            {[
+              { href: '#pipeline', label: 'pipeline' },
+              { href: '#pillars', label: 'six pillars' },
+              { href: '#status', label: 'live status' },
+              { href: '#faq', label: 'faq' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 hover:border-emerald-500/40 text-zinc-300 hover:text-emerald-300 transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </section>
 
         {/* ================================================================ */}
         {/* 2. WHAT IT IS — three parts, one system                          */}
         {/* ================================================================ */}
-        <section className="space-y-6 pt-6 border-t border-zinc-800/80">
+        <section id="overview" className="space-y-6 pt-6 border-t border-zinc-800/80 scroll-mt-8">
           <div className="space-y-2">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
               MONOREPO ARCHITECTURE
@@ -427,7 +446,7 @@ export default function LastEdgePage() {
         {/* ================================================================ */}
         {/* 3. HOW A STRATEGY EARNS THE RIGHT TO RUN — the pipeline          */}
         {/* ================================================================ */}
-        <section className="space-y-6 pt-6 border-t border-zinc-800/80">
+        <section id="pipeline" className="space-y-6 pt-6 border-t border-zinc-800/80 scroll-mt-8">
           <div className="space-y-2">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
               LAB/DOCS/STRATEGY_RESEARCH_PROTOCOL.MD
@@ -536,7 +555,7 @@ export default function LastEdgePage() {
         {/* ================================================================ */}
         {/* 4. SIX PILLARS 2.1.0 — the validation suite                      */}
         {/* ================================================================ */}
-        <section className="space-y-6 pt-6 border-t border-zinc-800/80">
+        <section id="pillars" className="space-y-6 pt-6 border-t border-zinc-800/80 scroll-mt-8">
           <div className="space-y-2">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
               VALIDATION SUITE
@@ -592,7 +611,7 @@ export default function LastEdgePage() {
         {/* ================================================================ */}
         {/* 5. ONE CODEBASE, TWO PLATFORMS, THREE BROKER MODES               */}
         {/* ================================================================ */}
-        <section className="space-y-6 pt-6 border-t border-zinc-800/80">
+        <section id="infra" className="space-y-6 pt-6 border-t border-zinc-800/80 scroll-mt-8">
           <div className="space-y-2">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
               PLATFORMS &amp; BROKER ABSTRACTION
@@ -661,7 +680,7 @@ export default function LastEdgePage() {
         {/* ================================================================ */}
         {/* 6. HONEST STATUS — dated, not marketing                          */}
         {/* ================================================================ */}
-        <section className="space-y-6 pt-6 border-t border-zinc-800/80">
+        <section id="status" className="space-y-6 pt-6 border-t border-zinc-800/80 scroll-mt-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
@@ -779,7 +798,7 @@ export default function LastEdgePage() {
         {/* ================================================================ */}
         {/* 7. SAFETY AND RELEASE MODEL                                      */}
         {/* ================================================================ */}
-        <section className="space-y-6 pt-6 border-t border-zinc-800/80">
+        <section id="safety" className="space-y-6 pt-6 border-t border-zinc-800/80 scroll-mt-8">
           <div className="space-y-2">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
               OPERATIONAL BOUNDARIES
@@ -836,9 +855,9 @@ export default function LastEdgePage() {
         {/* ================================================================ */}
         {/* 8. FAQ                                                           */}
         {/* ================================================================ */}
-        <section className="space-y-6 pt-6 border-t border-zinc-800/80">
+        <section id="faq" className="space-y-6 pt-6 border-t border-zinc-800/80 scroll-mt-8">
           <div className="space-y-2">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
               FAQ
             </p>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
@@ -846,15 +865,23 @@ export default function LastEdgePage() {
             </h2>
           </div>
 
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((item) => (
-              <div
+          <div className="space-y-2.5">
+            {FAQ_ITEMS.map((item, idx) => (
+              <details
                 key={item.q}
-                className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5"
+                open={idx === 0}
+                className="group rounded-xl bg-zinc-950 border border-zinc-800 open:border-zinc-700 transition-colors"
               >
-                <h3 className="text-sm font-medium text-white">{item.q}</h3>
-                <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">{item.a}</p>
-              </div>
+                <summary className="flex items-center justify-between gap-3 p-4 text-sm font-medium text-white cursor-pointer list-none select-none focus-visible:outline-2 focus-visible:outline-emerald-400 rounded-xl">
+                  <span>{item.q}</span>
+                  <span className="font-mono text-xs text-zinc-400 group-open:rotate-90 transition-transform">
+                    ›
+                  </span>
+                </summary>
+                <p className="px-4 pb-4 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                  {item.a}
+                </p>
+              </details>
             ))}
           </div>
         </section>

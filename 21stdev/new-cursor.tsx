@@ -86,13 +86,19 @@ export function BudgetCard() {
 
   const scatteredDots = useMemo(
     () =>
-      Array.from({ length: 35 }, (_, i) => ({
-        x: 40 + (i % 7) * 42 + (Math.random() - 0.5) * 30,
-        y: padding.top + 15 + Math.floor(i / 7) * 15 + (Math.random() - 0.5) * 10,
-        opacity: 0.4 + Math.random() * 0.4,
-        size: 1.2 + Math.random() * 1.8,
-      })),
-    [],
+      Array.from({ length: 35 }, (_, i) => {
+        const pseudo = (salt: number) => {
+          const v = Math.sin((i + 1) * 12.9898 + salt * 78.233) * 43758.5453
+          return v - Math.floor(v)
+        }
+        return {
+          x: 40 + (i % 7) * 42 + (pseudo(1) - 0.5) * 30,
+          y: padding.top + 15 + Math.floor(i / 7) * 15 + (pseudo(2) - 0.5) * 10,
+          opacity: 0.4 + pseudo(3) * 0.4,
+          size: 1.2 + pseudo(4) * 1.8,
+        }
+      }),
+    [padding.top],
   )
 
   return (

@@ -105,6 +105,23 @@ def _parse_supervisor_uptime(text: str) -> dict[str, tuple[str, int | None]]:
 
 
 def _read_supervisorctl() -> dict[str, tuple[str, int | None]]:
+    ssh_target = os.environ.get("LASTEDGE_SSH_TARGET", "").strip()
+    sup_cmd = os.environ.get("LASTEDGE_SUPERVISORCTL_CMD", "supervisorctl status").strip() or "supervisorctl status"
+
+    if ssh_target:
+        try:
+            proc = subprocess.run(
+                ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=4", ssh_target, sup_cmd],
+                capture_output=True,
+                text=True,
+                timeout=8,
+                check=False,
+            )
+            if proc.stdout:
+                return _parse_supervisor_uptime(proc.stdout)
+        except Exception:
+            pass
+
     exe = shutil.which("supervisorctl") or "/usr/bin/supervisorctl"
     if not os.path.exists(exe):
         return {}

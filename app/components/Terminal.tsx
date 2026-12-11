@@ -117,14 +117,22 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       content: (
         <div className="text-zinc-400 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
           Last login: {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} on ttys001{'\n'}
-          zsh 5.9 (x86_64-void-space) — Type 'help' for available commands.
+          zsh 5.9 (x86_64-void-space) — Type &apos;help&apos; for available commands.
         </div>
       ),
     },
   ])
   const [isMatrixRunning, setIsMatrixRunning] = useState(false)
+  const [mountNowMs, setMountNowMs] = useState<number>(0)
   const contentBodyRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const nextIdRef = useRef(1)
+  const nextId = (prefix: string) => `${prefix}-${nextIdRef.current++}`
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMountNowMs(Date.now()))
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   // Scroll ONLY inner terminal viewport on output
   useEffect(() => {
@@ -141,7 +149,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       setHistory((prev) => [
         ...prev,
         {
-          id: `in-${Date.now()}-${Math.random()}`,
+          id: nextId('in'),
           type: 'input',
           command: '',
         },
@@ -160,7 +168,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
     const newHistory: HistoryItem[] = [
       ...history,
       {
-        id: `in-${Date.now()}-${Math.random()}`,
+        id: nextId('in'),
         type: 'input',
         command: rawCmd,
       },
@@ -169,7 +177,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
     switch (lowerCmd) {
       case 'help':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -207,7 +215,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'lastedge':
       case 'lastedge --open':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -223,7 +231,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'lastedge --help':
       case 'lastedge -h':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -242,7 +250,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'lastedge --status':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -260,7 +268,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'lastedge --pillars':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -279,7 +287,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'lastedge --research':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -296,7 +304,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'lastedge --brokers':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -313,7 +321,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'sharks':
       case 'millionairesharks':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -329,7 +337,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'cs2':
       case 'cs-arbitrage':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -344,7 +352,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'wallets':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -357,7 +365,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         break
 
       case 'copy evm': {
-        const outId = `out-${Date.now()}-${Math.random()}`
+        const outId = nextId('out')
         const addr = '0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f'
         newHistory.push({
           id: outId,
@@ -410,7 +418,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'copy sol':
       case 'copy solana': {
-        const outId = `out-${Date.now()}-${Math.random()}`
+        const outId = nextId('out')
         const addr = 'Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE'
         newHistory.push({
           id: outId,
@@ -463,7 +471,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'pwd':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -475,7 +483,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'id':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -487,7 +495,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'date':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -501,8 +509,8 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'ping':
       case 'ping lastedge': {
         const incStart = new Date('2026-11-18T00:00:00Z').getTime()
-        const days = Math.max(0, Math.floor((Date.now() - incStart) / 86400000))
-        const outId = `out-${Date.now()}-${Math.random()}`
+        const days = mountNowMs > incStart ? Math.floor((mountNowMs - incStart) / 86400000) : 0
+        const outId = nextId('out')
         newHistory.push({
           id: outId,
           type: 'output',
@@ -582,7 +590,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'open':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -594,7 +602,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         break
       case 'web3':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -610,7 +618,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'about':
       case 'whoami':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -627,7 +635,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'setup':
       case 'neofetch':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -647,7 +655,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'skills':
       case 'stack':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -662,7 +670,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'projects':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -680,7 +688,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'socials':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -706,7 +714,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'contact':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -720,7 +728,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'history':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -735,7 +743,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'sudo root':
         setIsGodMode(true)
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -750,7 +758,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'sudo':
       case 'sudo su':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'error',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -764,7 +772,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'uname':
       case 'uname -a':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -777,7 +785,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'ls':
       case 'ls -la':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -808,7 +816,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'cd /':
       case 'cd ..':
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -841,7 +849,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'matrix':
         setIsMatrixRunning(true)
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: nextId('out'),
           type: 'matrix',
           content: (
             <div className="text-emerald-400 font-mono text-xs whitespace-pre-wrap leading-tight select-none">
@@ -870,7 +878,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
           if (entry) {
             window.open(entry.url, '_blank', 'noopener,noreferrer')
             newHistory.push({
-              id: `out-${Date.now()}`,
+              id: nextId('out'),
               type: 'output',
               content: (
                 <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -880,7 +888,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
             })
           } else {
             newHistory.push({
-              id: `err-${Date.now()}`,
+              id: nextId('err'),
               type: 'error',
               content: (
                 <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -895,7 +903,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         if (lowerCmd.startsWith('echo ')) {
           const msg = trimmed.slice(5)
           newHistory.push({
-            id: `out-${Date.now()}`,
+            id: nextId('out'),
             type: 'output',
             content: (
               <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -909,7 +917,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         if (lowerCmd.startsWith('cd ')) {
           const dir = trimmed.slice(3).trim()
           newHistory.push({
-            id: `err-${Date.now()}`,
+            id: nextId('err'),
             type: 'error',
             content: (
               <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -923,7 +931,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         if (lowerCmd.startsWith('cat ')) {
           const file = trimmed.slice(4).trim()
           newHistory.push({
-            id: `err-${Date.now()}`,
+            id: nextId('err'),
             type: 'error',
             content: (
               <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -937,7 +945,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         if (lowerCmd.startsWith('ping ')) {
           const host = trimmed.slice(5).trim()
           newHistory.push({
-            id: `out-${Date.now()}`,
+            id: nextId('out'),
             type: 'output',
             content: (
               <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
@@ -949,7 +957,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         }
 
         newHistory.push({
-          id: `err-${Date.now()}`,
+          id: nextId('err'),
           type: 'error',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
@@ -1016,12 +1024,12 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         setHistory((prev) => [
           ...prev,
           {
-            id: `in-${Date.now()}`,
+            id: nextId('in'),
             type: 'input',
             command: inputVal,
           },
           {
-            id: `out-${Date.now()}`,
+            id: nextId('out'),
             type: 'output',
             content: (
               <div className="text-zinc-400 font-mono text-xs whitespace-pre-wrap">

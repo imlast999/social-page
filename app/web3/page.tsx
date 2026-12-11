@@ -78,7 +78,7 @@ export default function Web3Page() {
   const sectionRefs = useRef<(HTMLElement | null)[]>([])
 
   useEffect(() => {
-    setIsVisible(true)
+    const raf = requestAnimationFrame(() => setIsVisible(true))
 
     // IntersectionObserver for scroll fade-in
     const observer = new IntersectionObserver(
@@ -97,7 +97,10 @@ export default function Web3Page() {
       if (el) observer.observe(el)
     })
 
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+    }
   }, [])
 
   const handleCopyEvm = async () => {

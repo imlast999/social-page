@@ -4,12 +4,12 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import gsap from 'gsap'
-import { clsx } from 'clsx'
+import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import Terminal from './components/Terminal'
 import ProjectsShowcase from './components/ProjectsShowcase'
 
-function cn(...inputs: any[]) {
+function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
@@ -579,9 +579,11 @@ export default function SocialLinksMatrix() {
   }, [])
 
   useEffect(() => {
-    setMounted(true)
-    lastWidthRef.current = window.innerWidth
-    computeNonOverlappingPositions()
+    const raf = requestAnimationFrame(() => {
+      setMounted(true)
+      lastWidthRef.current = window.innerWidth
+      computeNonOverlappingPositions()
+    })
 
     let resizeTimer: NodeJS.Timeout
     const handleResize = () => {
@@ -598,6 +600,7 @@ export default function SocialLinksMatrix() {
 
     window.addEventListener('resize', handleResize)
     return () => {
+      cancelAnimationFrame(raf)
       window.removeEventListener('resize', handleResize)
       clearTimeout(resizeTimer)
     }
@@ -727,8 +730,14 @@ export default function SocialLinksMatrix() {
       >
         {/* Minimal Identity Header (Linktree / guns.lol style) */}
         <header className="relative z-20 pt-5 px-6 flex items-center justify-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950/80 border border-zinc-800/80 backdrop-blur-sm font-mono text-xs text-zinc-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <div className="inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1 rounded-full bg-zinc-950/85 border border-zinc-800/80 backdrop-blur-sm font-mono text-xs text-zinc-300">
+            <img
+              src="/favicon.ico"
+              alt="imlast999 avatar"
+              width={22}
+              height={22}
+              className="w-5 h-5 rounded-full object-cover border border-emerald-400/50 [image-rendering:pixelated]"
+            />
             <span className="text-white font-medium">@imlast999</span>
             <span className="text-zinc-500">·</span>
             <span className="text-zinc-400">links &amp; projects</span>
@@ -978,7 +987,7 @@ export default function SocialLinksMatrix() {
               scroll to explore
             </span>
             <div className="w-5 h-8 rounded-full border border-zinc-700/80 flex items-start justify-center p-1 group-hover:border-zinc-500 transition-colors">
-              <span className="w-1 h-2 rounded-full bg-emerald-400 animate-bounce" />
+              <span className="w-1 h-2 rounded-full bg-emerald-400 transition-transform duration-300 ease-out group-hover:translate-y-2.5" />
             </div>
           </button>
         </div>
