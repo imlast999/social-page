@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import gsap from 'gsap'
 import { clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
@@ -169,10 +170,25 @@ export default function SocialLinksMatrix() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map())
   const floatRefs = useRef<Map<string, HTMLElement>>(new Map())
+  const router = useRouter()
   const [positions, setPositions] = useState<Record<string, ItemPos>>({})
   const [heroHeight, setHeroHeight] = useState<number>(850)
   const [mounted, setMounted] = useState(false)
+  const [isLeaving, setIsLeaving] = useState(false)
   const lastWidthRef = useRef<number>(0)
+
+  const handleInternalNavigate = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      router.push(href)
+      return
+    }
+    setIsLeaving(true)
+    setTimeout(() => {
+      router.push(href)
+    }, 260)
+  }
 
   // Mouse & Gyroscope position ref for smooth canvas parallax
   const mouseRef = useRef({
@@ -883,6 +899,7 @@ export default function SocialLinksMatrix() {
                 <Link
                   key={item.id}
                   href={item.href}
+                  onClick={(e) => handleInternalNavigate(e, item.href)}
                   className="outline-none focus:outline-none no-underline block text-left z-10"
                   aria-label={`open ${item.label}`}
                   {...commonProps}
@@ -964,6 +981,15 @@ export default function SocialLinksMatrix() {
           <span>{new Date().getFullYear()}</span>
         </div>
       </footer>
+
+      {/* Smooth Page Exit Fade Overlay */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none fixed inset-0 z-50 bg-[#08080c] transition-opacity duration-300 ease-out motion-reduce:hidden',
+          isLeaving ? 'opacity-100' : 'opacity-0'
+        )}
+      />
     </main>
   )
 }

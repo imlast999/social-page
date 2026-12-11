@@ -187,3 +187,29 @@ body {
   animation: pixelFadeIn 0.4s ease-out forwards;
 }
 
+/* Smooth Page Entrance Fade-In */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-fade-in {
+  opacity: 0;
+  animation: pageFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-fade-in,
+  .animate-pixel-fade {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+

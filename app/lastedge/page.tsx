@@ -203,7 +203,7 @@ export default function LastEdgePage() {
       <div className="pointer-events-none fixed inset-0 z-0 bg-cyber-grid opacity-30" />
       <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[640px] h-[280px] bg-emerald-500/10 rounded-full blur-[150px]" />
 
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14 animate-page-fade-in">
         {/* Top Bar */}
         <header className="flex items-center justify-between border-b border-zinc-800 pb-4 gap-4">
           <div className="flex items-center gap-3 min-w-0">
@@ -243,7 +243,10 @@ export default function LastEdgePage() {
           </div>
 
           {/* Banner */}
-          <div className="relative w-full overflow-hidden rounded-xl border border-zinc-800 bg-[#111516] pixel-shadow-sm">
+          <div
+            className="relative w-full overflow-hidden rounded-xl border border-zinc-800 bg-[#111516] pixel-shadow-sm animate-page-fade-in"
+            style={{ animationDelay: '100ms' }}
+          >
             <Image
               src="/images/cf6d6e13-82b4-432e-b276-36620e8c4036.png"
               alt="LastEdge — Research. Validate. Execute."
@@ -255,7 +258,10 @@ export default function LastEdgePage() {
           </div>
 
           {/* Terminal Status Panel */}
-          <div className="relative rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden shadow-xl">
+          <div
+            className="relative rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden shadow-xl animate-page-fade-in"
+            style={{ animationDelay: '180ms' }}
+          >
             <div className="terminal-scanlines pointer-events-none absolute inset-0 opacity-25" />
             <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-800 bg-black/60 font-mono text-[11px] text-zinc-500">
               <span>lastedge-linux — status</span>
