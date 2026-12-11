@@ -16,6 +16,7 @@ function cn(...inputs: any[]) {
 export interface SocialItem {
   id: string
   label: string
+  hint?: string
   href: string
   brandColor: string
   glowColor: string
@@ -96,6 +97,7 @@ const SOCIAL_ITEMS: SocialItem[] = [
   {
     id: 'web3',
     label: 'web3',
+    hint: 'on-chain vault',
     href: '/web3',
     brandColor: '#10B981',
     glowColor: 'rgba(16, 185, 129, 0.4)',
@@ -103,11 +105,23 @@ const SOCIAL_ITEMS: SocialItem[] = [
   {
     id: 'lastedge',
     label: 'lastedge',
+    hint: 'quant trading',
     href: '/lastedge',
     brandColor: '#10B981',
     glowColor: 'rgba(16, 185, 129, 0.4)',
   },
 ]
+
+function createSeededRng(seed: number) {
+  let a = seed >>> 0
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 
 // Scatter presets for letter hover effect
 const SCATTER_PRESETS = [
@@ -455,7 +469,13 @@ export default function SocialLinksMatrix() {
       return { w: len * charW + 20, h: textH }
     }
 
-    const shuffled = [...SOCIAL_ITEMS].sort(() => Math.random() - 0.5)
+    const rand = createSeededRng(isMobile ? 9991 : isTablet ? 9992 : 9993)
+
+    const shuffled = [...SOCIAL_ITEMS]
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1))
+      ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+    }
     const placedList: { id: string; x: number; y: number; w: number; h: number }[] = []
 
     function collides(rect: { x: number; y: number; w: number; h: number }) {
@@ -470,7 +490,7 @@ export default function SocialLinksMatrix() {
       )
     }
 
-    // Pass 1: Rejection sampling
+    // Pass 1: Rejection sampling (deterministic per viewport bucket)
     let allPlaced = true
     for (const item of shuffled) {
       const el = itemRefs.current.get(item.id)
@@ -487,8 +507,8 @@ export default function SocialLinksMatrix() {
       let placed = false
       if (maxX > padX && maxY > padY) {
         for (let attempt = 0; attempt < 500; attempt++) {
-          const candidateX = Math.floor(padX + Math.random() * (maxX - padX))
-          const candidateY = Math.floor(padY + Math.random() * (maxY - padY))
+          const candidateX = Math.floor(padX + rand() * (maxX - padX))
+          const candidateY = Math.floor(padY + rand() * (maxY - padY))
           const candidate = { x: candidateX, y: candidateY, w: itemW, h: itemH }
 
           if (!collides(candidate)) {
@@ -519,7 +539,10 @@ export default function SocialLinksMatrix() {
           slots.push({ c, r })
         }
       }
-      slots.sort(() => Math.random() - 0.5)
+      for (let i = slots.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1))
+        ;[slots[i], slots[j]] = [slots[j], slots[i]]
+      }
 
       for (let i = 0; i < shuffled.length; i++) {
         const item = shuffled[i]
@@ -535,8 +558,8 @@ export default function SocialLinksMatrix() {
         const maxJitterX = Math.max(0, cellW - itemW - minGap)
         const maxJitterY = Math.max(0, cellH - itemH - minGap)
 
-        const x = Math.round(cellLeft + minGap / 2 + Math.random() * maxJitterX)
-        const y = Math.round(cellTop + minGap / 2 + Math.random() * maxJitterY)
+        const x = Math.round(cellLeft + minGap / 2 + rand() * maxJitterX)
+        const y = Math.round(cellTop + minGap / 2 + rand() * maxJitterY)
 
         placedList.push({ id: item.id, x, y, w: itemW, h: itemH })
       }
@@ -705,8 +728,24 @@ export default function SocialLinksMatrix() {
         style={{ minHeight: `${heroHeight}px` }}
         className="relative w-full flex flex-col justify-between"
       >
-        {/* Absolute Floating Links Container */}
-        <div className="relative w-full" style={{ height: `${Math.max(heroHeight - 90, 600)}px` }}>
+        {/* Minimal Identity Header (Linktree / guns.lol style) */}
+        <header className="relative z-20 pt-5 px-6 flex items-center justify-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950/80 border border-zinc-800/80 backdrop-blur-sm font-mono text-xs text-zinc-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span className="text-white font-medium">@imlast999</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-zinc-400">links &amp; projects</span>
+          </div>
+        </header>
+
+        {/* Scattered Links Container (visible flex fallback before JS positions hydrate) */}
+        <div
+          className={cn(
+            'relative w-full',
+            !mounted && 'flex flex-wrap items-center justify-center gap-8 px-6 py-16'
+          )}
+          style={mounted ? { height: `${Math.max(heroHeight - 130, 560)}px` } : undefined}
+        >
           {SOCIAL_ITEMS.map((item) => {
             const letters = item.label.split('')
 
@@ -761,21 +800,32 @@ export default function SocialLinksMatrix() {
                     )
                   })}
                 </span>
+                {item.hint && (
+                  <span className="block text-[11px] font-mono text-zinc-400 group-hover:text-emerald-300 tracking-wider mt-0.5 transition-colors">
+                    {item.hint}
+                  </span>
+                )}
               </div>
             )
 
+            const hasPos = mounted && Boolean(positions[item.id])
             const commonProps = {
               ref: (el: HTMLElement | null) => {
                 if (el) itemRefs.current.set(item.id, el)
                 else itemRefs.current.delete(item.id)
               },
-              style: {
-                position: 'absolute' as const,
-                left: positions[item.id] ? `${positions[item.id].x}px` : '50%',
-                top: positions[item.id] ? `${positions[item.id].y}px` : '50%',
-                opacity: mounted && positions[item.id] ? 1 : 0,
-                transition: 'opacity 0.4s ease',
-              },
+              style: hasPos
+                ? {
+                    position: 'absolute' as const,
+                    left: `${positions[item.id].x}px`,
+                    top: `${positions[item.id].y}px`,
+                    opacity: 1,
+                    transition: 'opacity 0.4s ease',
+                  }
+                : {
+                    position: 'relative' as const,
+                    opacity: 1,
+                  },
               onMouseEnter: (e: React.MouseEvent<HTMLElement>) =>
                 handleMouseEnter(e.currentTarget),
               onMouseLeave: (e: React.MouseEvent<HTMLElement>) =>
@@ -790,13 +840,20 @@ export default function SocialLinksMatrix() {
                     if (el) itemRefs.current.set(item.id, el)
                     else itemRefs.current.delete(item.id)
                   }}
-                  style={{
-                    position: 'absolute' as const,
-                    left: positions[item.id] ? `${positions[item.id].x}px` : '50%',
-                    top: positions[item.id] ? `${positions[item.id].y}px` : '50%',
-                    opacity: mounted && positions[item.id] ? 1 : 0,
-                    transition: 'opacity 0.4s ease',
-                  }}
+                  style={
+                    hasPos
+                      ? {
+                          position: 'absolute' as const,
+                          left: `${positions[item.id].x}px`,
+                          top: `${positions[item.id].y}px`,
+                          opacity: 1,
+                          transition: 'opacity 0.4s ease',
+                        }
+                      : {
+                          position: 'relative' as const,
+                          opacity: 1,
+                        }
+                  }
                   className="z-10"
                 >
                   <div

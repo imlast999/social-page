@@ -154,7 +154,7 @@ export default function Web3Page() {
 
           <Link
             href="/"
-            className="px-3.5 py-1.5 bg-black border-2 border-zinc-300 text-white font-pixel text-[10px] tracking-wider pixel-button hover:bg-zinc-200 hover:text-black transition-colors"
+            className="px-3.5 py-1.5 bg-black border-2 border-zinc-300 text-white font-pixel text-[11px] tracking-wider pixel-button hover:bg-zinc-200 hover:text-black transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400"
           >
             RETURN [↵]
           </Link>
@@ -169,7 +169,7 @@ export default function Web3Page() {
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
-          <div className="inline-block text-[10px] font-pixel text-zinc-400 uppercase tracking-widest bg-zinc-900 border border-zinc-800 px-2.5 py-1">
+          <div className="inline-block text-[11px] font-pixel text-zinc-300 uppercase tracking-widest bg-zinc-900 border border-zinc-700 px-2.5 py-1">
             ON-CHAIN DIRECTORY // 16-BIT
           </div>
 
@@ -196,8 +196,8 @@ export default function Web3Page() {
             {/* EVM Wallet */}
             <div className="p-3.5 bg-black border-2 border-zinc-700 flex flex-col justify-between gap-3 pixel-shadow-sm">
               <div className="space-y-1 min-w-0">
-                <span className="text-[10px] font-pixel text-zinc-400 uppercase tracking-widest block">
-                  EVM WALLET // L1 & L2
+                <span className="text-[11px] font-pixel text-zinc-300 uppercase tracking-widest block">
+                  EVM WALLET // L1 &amp; L2
                 </span>
                 <span className="text-xs sm:text-sm font-mono text-zinc-200 truncate block select-all">
                   {EVM_ADDRESS}
@@ -220,7 +220,7 @@ export default function Web3Page() {
             {/* Solana Wallet */}
             <div className="p-3.5 bg-black border-2 border-zinc-700 flex flex-col justify-between gap-3 pixel-shadow-sm">
               <div className="space-y-1 min-w-0">
-                <span className="text-[10px] font-pixel bg-gradient-to-r from-[#D128FB] to-[#1FDEB0] bg-clip-text text-transparent uppercase tracking-widest block font-bold">
+                <span className="text-[11px] font-pixel text-[#1FDEB0] uppercase tracking-widest block font-bold">
                   SOLANA WALLET // MAINNET
                 </span>
                 <span className="text-xs sm:text-sm font-mono text-zinc-200 truncate block select-all">
@@ -255,16 +255,16 @@ export default function Web3Page() {
                     <h3 className="font-pixel text-xs sm:text-sm text-white group-hover:text-zinc-200 transition-colors">
                       {item.title}
                     </h3>
-                    <span className={`text-[9px] font-pixel px-1.5 py-0.5 border border-black ${item.tagColor}`}>
+                    <span className={`text-[11px] font-pixel px-1.5 py-0.5 border border-black ${item.tagColor}`}>
                       {item.status}
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-zinc-400 font-mono leading-relaxed">
+                  <p className="text-xs text-zinc-300 font-mono leading-relaxed">
                     {item.sub}
                   </p>
 
-                  <span className="text-[10px] text-zinc-500 font-mono block">
+                  <span className="text-[11px] text-zinc-400 font-mono block">
                     {item.handle}
                   </span>
                 </div>

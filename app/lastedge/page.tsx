@@ -271,9 +271,9 @@ export default function LastEdgePage() {
 
           <Link
             href="/"
-            className="px-3.5 py-1.5 bg-zinc-950 border border-zinc-700 hover:border-emerald-500/60 text-zinc-200 hover:text-emerald-300 font-mono text-xs tracking-wider pixel-button transition-colors shrink-0"
+            className="px-3.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 hover:border-emerald-500/60 text-zinc-200 hover:text-emerald-300 font-mono text-xs tracking-wider transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-emerald-400"
           >
-            back to home
+            ← home
           </Link>
         </header>
 
@@ -300,7 +300,7 @@ export default function LastEdgePage() {
 
           {/* Banner */}
           <div
-            className="relative w-full overflow-hidden rounded-xl border border-zinc-800 bg-[#111516] pixel-shadow-sm animate-page-fade-in"
+            className="relative w-full overflow-hidden rounded-xl border border-zinc-800 bg-[#111516] shadow-xl animate-page-fade-in"
             style={{ animationDelay: '100ms' }}
           >
             <Image
@@ -319,7 +319,7 @@ export default function LastEdgePage() {
             style={{ animationDelay: '180ms' }}
           >
             <div className="terminal-scanlines pointer-events-none absolute inset-0 opacity-25" />
-            <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-800 bg-black/60 font-mono text-[11px] text-zinc-500">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-800 bg-black/60 font-mono text-[11px] text-zinc-400">
               <span>lastedge-linux — status</span>
               <span className="text-emerald-400">as of {LASTEDGE_STATUS.asOf}</span>
             </div>
@@ -351,23 +351,11 @@ export default function LastEdgePage() {
             </div>
           </div>
 
-          {/* Status Chips */}
-          <div className="flex flex-wrap gap-2">
-            {['DEMO ONLY', 'NO REAL MONEY', '0 STRATEGIES VALIDATED'].map((chip) => (
-              <span
-                key={chip}
-                className="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-zinc-950 border border-zinc-800 text-emerald-400"
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-
           {/* Hero CTAs */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
               href="#public-repos"
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-mono text-xs font-semibold tracking-wider border border-black pixel-button transition-colors"
+              className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono text-xs font-semibold tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400"
             >
               View public repos
             </a>
@@ -375,16 +363,10 @@ export default function LastEdgePage() {
               href="https://play.google.com/store/apps/details?id=com.lastedge.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 bg-zinc-950 hover:bg-zinc-900 text-zinc-200 font-mono text-xs tracking-wider border border-zinc-700 pixel-button transition-colors"
+              className="px-4 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-900 text-zinc-200 font-mono text-xs tracking-wider border border-zinc-700 hover:border-zinc-500 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400"
             >
               Get the Android app
             </a>
-            <Link
-              href="/"
-              className="px-4 py-2 bg-transparent hover:bg-zinc-900 text-zinc-400 hover:text-white font-mono text-xs tracking-wider border border-zinc-800 transition-colors"
-            >
-              Back to home
-            </Link>
           </div>
         </section>
 
@@ -466,17 +448,33 @@ export default function LastEdgePage() {
                 return (
                   <button
                     key={item.step}
+                    id={`pipeline-tab-${idx}`}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
+                    aria-controls="pipeline-tabpanel"
+                    tabIndex={isSelected ? 0 : -1}
                     onClick={() => setActiveStep(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                        e.preventDefault()
+                        const next = (idx + 1) % PIPELINE_STEPS.length
+                        setActiveStep(next)
+                        document.getElementById(`pipeline-tab-${next}`)?.focus()
+                      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        e.preventDefault()
+                        const prev = (idx - 1 + PIPELINE_STEPS.length) % PIPELINE_STEPS.length
+                        setActiveStep(prev)
+                        document.getElementById(`pipeline-tab-${prev}`)?.focus()
+                      }
+                    }}
                     className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-400 ${
                       isSelected
                         ? 'bg-emerald-500/10 border-emerald-500/60 text-white'
                         : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                     }`}
                   >
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-emerald-400 mb-1">
+                    <div className="font-mono text-[11px] uppercase tracking-widest text-emerald-400 mb-1">
                       Step {item.step}
                     </div>
                     <div className="text-xs sm:text-sm font-medium leading-snug">
@@ -488,7 +486,9 @@ export default function LastEdgePage() {
             </div>
 
             <div
+              id="pipeline-tabpanel"
               role="tabpanel"
+              aria-labelledby={`pipeline-tab-${activeStep}`}
               className="lg:col-span-5 p-5 rounded-xl bg-zinc-950 border border-zinc-800 flex flex-col justify-between space-y-4"
             >
               <div className="space-y-2">
@@ -664,14 +664,14 @@ export default function LastEdgePage() {
         <section className="space-y-6 pt-6 border-t border-zinc-800/80">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-2">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
                 VERIFIED STATE
               </p>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
                 Status as of {LASTEDGE_STATUS.asOf}
               </h2>
             </div>
-            <span className="font-mono text-xs text-zinc-500">
+            <span className="font-mono text-xs text-zinc-400">
               Dated snapshot · no live P&amp;L
             </span>
           </div>
@@ -684,24 +684,6 @@ export default function LastEdgePage() {
                 pre-registered, on a {LASTEDGE_STATUS.incubationAccount}. Incubation is a forward
                 test, not a promotion.
               </p>
-            </div>
-            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2.5 flex flex-col justify-between">
-              <div className="space-y-2">
-                <a
-                  href="https://client.fxlivecapital.com/auth?referral_code=imlast999"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 font-mono text-xs tracking-wider pixel-button transition-colors"
-                >
-                  Open a free FX Live Capital demo account
-                </a>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Demo only — virtual funds, no deposit. The demo is created inside the client area
-                  after registering a free account; no KYC documents were requested for the demo.
-                  This is the broker I used for my demo accounts (referral link); it is not an
-                  endorsement or financial advice. Demo results are not live results.
-                </p>
-              </div>
             </div>
             <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
               <div className="font-mono text-xs text-emerald-400">Real-money trading</div>
@@ -729,7 +711,7 @@ export default function LastEdgePage() {
               <div className="font-mono text-xs text-emerald-400">60-day challenge</div>
               <p className="text-zinc-300 leading-relaxed">{LASTEDGE_STATUS.challengeState}.</p>
             </div>
-            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+            <div className="md:col-span-2 p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
               <div className="flex items-center justify-between gap-2 font-mono text-xs">
                 <span className="text-emerald-400">Live VPS telemetry</span>
                 {uptime?.snapshot ? (
@@ -901,7 +883,25 @@ export default function LastEdgePage() {
             </Link>
           </div>
 
-          <p className="text-xs font-mono text-zinc-500 leading-relaxed">
+          <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800/80 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs text-zinc-300">Demo broker used for backtest/demo feeds</span>
+              <a
+                href="https://client.fxlivecapital.com/auth?referral_code=imlast999"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 font-mono text-xs tracking-wider transition-colors"
+              >
+                Open free FX Live Capital demo
+              </a>
+            </div>
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Demo only — virtual funds, no deposit, no KYC requested for the demo. Referral link
+              for the broker used in demo testing; not an endorsement or financial advice.
+            </p>
+          </div>
+
+          <p className="text-xs font-mono text-zinc-400 leading-relaxed">
             LastEdge is a research and engineering project. Nothing on this page is financial
             advice. Demo results are not live results.
           </p>
