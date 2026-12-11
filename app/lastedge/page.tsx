@@ -610,7 +610,7 @@ export default function LastEdgePage() {
             <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2.5 flex flex-col justify-between">
               <div className="space-y-2">
                 <a
-                  href="https://fxlivecapital.com/"
+                  href="https://client.fxlivecapital.com/auth?referral_code=imlast999"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 font-mono text-xs tracking-wider pixel-button transition-colors"
@@ -620,8 +620,8 @@ export default function LastEdgePage() {
                 <p className="text-xs text-zinc-400 leading-relaxed">
                   Demo only — virtual funds, no deposit. The demo is created inside the client area
                   after registering a free account; no KYC documents were requested for the demo.
-                  This is the broker I used for my demo accounts; it is not an endorsement and not
-                  an affiliate link. Demo results are not live results.
+                  This is the broker I used for my demo accounts (referral link); it is not an
+                  endorsement or financial advice. Demo results are not live results.
                 </p>
               </div>
             </div>

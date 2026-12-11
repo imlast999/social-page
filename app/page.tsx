@@ -99,6 +99,13 @@ const SOCIAL_ITEMS: SocialItem[] = [
     brandColor: '#10B981',
     glowColor: 'rgba(16, 185, 129, 0.4)',
   },
+  {
+    id: 'lastedge',
+    label: 'lastedge',
+    href: '/lastedge',
+    brandColor: '#10B981',
+    glowColor: 'rgba(16, 185, 129, 0.4)',
+  },
 ]
 
 // Scatter presets for letter hover effect
