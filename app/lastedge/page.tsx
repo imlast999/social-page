@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 const LASTEDGE_STATUS = {
-  asOf: '19 November 2026',
+  asOf: '11 December 2026',
   incubationStart: '2026-11-18',
   incubationPairs: 'H-023 (BTC) + H-026 (gold)',
   incubationAccount: 'Just2Trade demo account (J2T stack)',
@@ -35,7 +35,7 @@ const MONOREPO_PARTS = [
     summary:
       'Execution, risk safeguards, shared signal gate, and broker adapters (MT5 / cTrader / sim).',
     detail:
-      'Runs isolated mini-bots across MT5 and cTrader accounts from one .env via engine/run_multi.py (ACCOUNTS=ACC1,ACC3).',
+      'Runs isolated mini-bots across MT5 and cTrader accounts from one .env via engine/run_multi.py (ACCOUNTS=ACC1,ACC3, ACC1..ACC4 .env format).',
   },
   {
     dir: 'app/',
@@ -235,6 +235,10 @@ export default function LastEdgePage() {
             <p className="text-sm sm:text-base text-zinc-300 max-w-2xl leading-relaxed">
               A research-first quantitative trading ecosystem for MetaTrader 5, built to build,
               validate, and deploy systematic strategies — not to promise returns.
+            </p>
+            <p className="text-xs font-mono text-zinc-400 max-w-2xl leading-relaxed">
+              LastEdge-Linux is a provisional working repository; the clean, organized version is
+              uploaded to the original public repositories only when ready.
             </p>
           </div>
 
@@ -562,11 +566,12 @@ export default function LastEdgePage() {
             </div>
             <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
               <div className="font-mono text-xs text-emerald-400">
-                engine/run_multi.py (ACCOUNTS=ACC1,ACC3)
+                engine/run_multi.py (ACCOUNTS=ACC1,ACC3 · ACC1..ACC4 .env format)
               </div>
               <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
                 Runs isolated mini-bots across MT5 and cTrader accounts from a single{' '}
-                <code className="text-zinc-200">.env</code>, while root installers{' '}
+                <code className="text-zinc-200">.env</code> using the{' '}
+                <code className="text-zinc-200">ACC1..ACC4</code> format, while root installers{' '}
                 <code className="text-zinc-200">./install.sh</code> and{' '}
                 <code className="text-zinc-200">.\install.ps1</code> bootstrap idempotent local
                 environments in sim/dry-run mode.
@@ -628,6 +633,35 @@ export default function LastEdgePage() {
               <div className="font-mono text-xs text-emerald-400">60-day challenge</div>
               <p className="text-zinc-300 leading-relaxed">{LASTEDGE_STATUS.challengeState}.</p>
             </div>
+          </div>
+
+          {/* December 2026 Research Subsection */}
+          <div className="p-5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 className="text-sm sm:text-base font-medium text-white">
+                December 2026 research — portfolio H-058 + H-059 + H-066
+              </h3>
+              <span className="font-mono text-[11px] text-emerald-400">
+                2020–2026 · fxlivecapital 1.0x
+              </span>
+            </div>
+            <ul className="space-y-1.5 text-xs sm:text-sm text-zinc-300 font-mono leading-relaxed list-disc pl-4">
+              <li>
+                3-asset portfolio: PF 1.76, max closed DD 6.26%, Monte Carlo prop breach 0.32%.
+              </li>
+              <li>
+                H-066 (EURUSD D1): MARGINAL, score 110, 5/6 PASS (P1+P3+P4+P5+P6), PF 1.47, DSR p = 0.036.
+              </li>
+              <li>
+                H-059 (BTCEUR H4): MARGINAL, score 90, 0 FAIL, PF 1.61.
+              </li>
+              <li>
+                H-058 + H-059 combined: corr 0.08, PF 1.62–1.74, MC prop breach &lt;1%.
+              </li>
+            </ul>
+            <p className="text-xs font-mono text-emerald-400 font-semibold pt-1">
+              Still none validated.
+            </p>
           </div>
         </section>
 
