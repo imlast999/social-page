@@ -16,7 +16,6 @@ function cn(...inputs: any[]) {
 export interface SocialItem {
   id: string
   label: string
-  hint?: string
   href: string
   brandColor: string
   glowColor: string
@@ -97,7 +96,6 @@ const SOCIAL_ITEMS: SocialItem[] = [
   {
     id: 'web3',
     label: 'web3',
-    hint: 'on-chain vault',
     href: '/web3',
     brandColor: '#10B981',
     glowColor: 'rgba(16, 185, 129, 0.4)',
@@ -105,7 +103,6 @@ const SOCIAL_ITEMS: SocialItem[] = [
   {
     id: 'lastedge',
     label: 'lastedge',
-    hint: 'quant trading',
     href: '/lastedge',
     brandColor: '#10B981',
     glowColor: 'rgba(16, 185, 129, 0.4)',
@@ -800,11 +797,6 @@ export default function SocialLinksMatrix() {
                     )
                   })}
                 </span>
-                {item.hint && (
-                  <span className="block text-[11px] font-mono text-zinc-400 group-hover:text-emerald-300 tracking-wider mt-0.5 transition-colors">
-                    {item.hint}
-                  </span>
-                )}
               </div>
             )
 
