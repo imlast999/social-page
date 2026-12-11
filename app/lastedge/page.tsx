@@ -1,8 +1,43 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+
+interface UptimeService {
+  name: string
+  status: string
+  uptime_seconds: number | null
+}
+
+interface UptimeResponse {
+  ok: boolean
+  configured?: boolean
+  stale?: boolean
+  age_seconds?: number | null
+  snapshot?: {
+    host: string
+    updated_at: string
+    services: UptimeService[]
+  } | null
+}
+
+function formatDuration(totalSeconds: number | null | undefined): string {
+  if (typeof totalSeconds !== 'number' || !Number.isFinite(totalSeconds) || totalSeconds <= 0) {
+    return 'online'
+  }
+  const s = Math.floor(totalSeconds)
+  const d = Math.floor(s / 86400)
+  const h = Math.floor((s % 86400) / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sec = s % 60
+  const parts: string[] = []
+  if (d > 0) parts.push(`${d}d`)
+  if (h > 0 || d > 0) parts.push(`${h}h`)
+  if (m > 0 || h > 0 || d > 0) parts.push(`${m}m`)
+  parts.push(`${sec}s`)
+  return parts.join(' ')
+}
 
 const LASTEDGE_STATUS = {
   asOf: '11 December 2026',
@@ -196,6 +231,27 @@ const PUBLIC_LINKS = [
 
 export default function LastEdgePage() {
   const [activeStep, setActiveStep] = useState(0)
+  const [uptime, setUptime] = useState<UptimeResponse | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const loadUptime = async () => {
+      try {
+        const res = await fetch('/api/lastedge-uptime', { cache: 'no-store' })
+        if (!res.ok) return
+        const data = (await res.json()) as UptimeResponse
+        if (!cancelled) setUptime(data)
+      } catch {
+        // Ignore transient fetch errors; keep previous snapshot if any
+      }
+    }
+    loadUptime()
+    const timer = setInterval(loadUptime, 60_000)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [])
 
   return (
     <main className="min-h-screen w-full bg-[#08080c] text-[#ededed] relative overflow-x-clip antialiased pb-20">
@@ -274,6 +330,22 @@ export default function LastEdgePage() {
               </div>
               <div className="text-zinc-400">
                 demo: H-023 BTC + H-026 XAU · validated strategies: 0 · real money: none
+              </div>
+              <div className="text-zinc-400">
+                vps uptime:{' '}
+                {uptime?.snapshot?.services?.length ? (
+                  <>
+                    <span className={uptime.stale ? 'text-amber-400' : 'text-emerald-400'}>
+                      {uptime.stale ? 'STALE' : 'LIVE'}
+                    </span>
+                    {' · '}
+                    {uptime.snapshot.services
+                      .map((svc) => `${svc.name} (${formatDuration(svc.uptime_seconds)})`)
+                      .join(' · ')}
+                  </>
+                ) : (
+                  <span className="text-zinc-500">checking telemetry...</span>
+                )}
                 <span className="inline-block w-2 h-3.5 bg-emerald-400 ml-1.5 align-middle animate-terminal-cursor motion-reduce:animate-none" />
               </div>
             </div>
@@ -656,6 +728,39 @@ export default function LastEdgePage() {
             <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
               <div className="font-mono text-xs text-emerald-400">60-day challenge</div>
               <p className="text-zinc-300 leading-relaxed">{LASTEDGE_STATUS.challengeState}.</p>
+            </div>
+            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+              <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                <span className="text-emerald-400">Live VPS telemetry</span>
+                {uptime?.snapshot ? (
+                  <span className={uptime.stale ? 'text-amber-400' : 'text-emerald-400'}>
+                    {uptime.stale ? 'STALE' : 'LIVE'}
+                    {typeof uptime.age_seconds === 'number' ? ` · ${uptime.age_seconds}s ago` : ''}
+                  </span>
+                ) : (
+                  <span className="text-zinc-500">LOADING</span>
+                )}
+              </div>
+              {uptime?.snapshot?.services?.length ? (
+                <ul className="space-y-1 font-mono text-xs text-zinc-300">
+                  {uptime.snapshot.services.map((svc) => (
+                    <li key={svc.name} className="flex items-center justify-between gap-2">
+                      <span className="text-zinc-400">{svc.name}</span>
+                      <span>
+                        <span className={svc.status === 'RUNNING' ? 'text-emerald-400' : 'text-amber-400'}>
+                          {svc.status}
+                        </span>
+                        {' · '}
+                        <span className="text-zinc-200">{formatDuration(svc.uptime_seconds)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-zinc-400 leading-relaxed">
+                  Fetching live service uptime from /api/lastedge-uptime…
+                </p>
+              )}
             </div>
           </div>
 
