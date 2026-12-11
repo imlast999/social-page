@@ -18,6 +18,7 @@ const AVAILABLE_COMMANDS = [
   'setup',
   'skills',
   'projects',
+  'lastedge',
   'socials',
   'web3',
   'contact',
@@ -117,6 +118,22 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
             </div>
           ),
         })
+        break
+
+      case 'lastedge':
+      case 'open lastedge':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+              [lastedge] opening architecture &amp; validation overview... redirecting to /lastedge
+            </div>
+          ),
+        })
+        setTimeout(() => {
+          window.location.href = '/lastedge'
+        }, 250)
         break
 
       case 'web3':

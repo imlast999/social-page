@@ -14,8 +14,10 @@ const PROJECT_CARDS: TiltStackCard[] = [
     tags: ['Python 3.12', 'TypeScript', 'React Native', 'FastAPI', 'MetaTrader 5'],
     price: 'MT5',
     priceNote: '24/7 AUTONOMOUS',
-    cta: 'View repo',
-    href: 'https://github.com/imlast999/LastEdge',
+    secondaryCta: 'GitHub',
+    secondaryHref: 'https://github.com/imlast999/LastEdge',
+    cta: 'Explore LastEdge',
+    href: '/lastedge',
     accent: '#10b981',
   },
   {
