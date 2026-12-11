@@ -13,18 +13,58 @@ interface TerminalProps {
   onExploreProjects?: () => void
 }
 
+const OPEN_TARGETS: Record<string, { label: string; url: string }> = {
+  instagram: { label: 'Instagram (@imlast999)', url: 'https://instagram.com/imlast999' },
+  ig: { label: 'Instagram (@imlast999)', url: 'https://instagram.com/imlast999' },
+  'ig dump': { label: 'IG Dump (@councilhousedog)', url: 'https://instagram.com/councilhousedog/' },
+  dump: { label: 'IG Dump (@councilhousedog)', url: 'https://instagram.com/councilhousedog/' },
+  twitter: { label: 'X / Twitter (@imlast999)', url: 'https://x.com/imlast999' },
+  x: { label: 'X / Twitter (@imlast999)', url: 'https://x.com/imlast999' },
+  tiktok: { label: 'TikTok (@imlast999_)', url: 'https://tiktok.com/@imlast999_' },
+  telegram: { label: 'Telegram (@imlast999)', url: 'https://t.me/imlast999' },
+  tg: { label: 'Telegram (@imlast999)', url: 'https://t.me/imlast999' },
+  'alpha gc': { label: 'alpha gc (Telegram)', url: 'https://t.me/notalphagc' },
+  alphagc: { label: 'alpha gc (Telegram)', url: 'https://t.me/notalphagc' },
+  gc: { label: 'alpha gc (Telegram)', url: 'https://t.me/notalphagc' },
+  twitch: { label: 'Twitch (imlast999)', url: 'https://twitch.tv/imlast999' },
+  'stats.fm': { label: 'stats.fm (imlast999)', url: 'https://stats.fm/imlast999' },
+  statsfm: { label: 'stats.fm (imlast999)', url: 'https://stats.fm/imlast999' },
+  steam: { label: 'Steam (imlast999)', url: 'https://steamcommunity.com/id/imlast999' },
+  roblox: { label: 'Roblox (imlast999)', url: 'https://roblox.com/users/1193901121/profile' },
+  github: { label: 'GitHub (@imlast999)', url: 'https://github.com/imlast999' },
+  gh: { label: 'GitHub (@imlast999)', url: 'https://github.com/imlast999' },
+  fomo: { label: 'FOMO (imlast999)', url: 'https://fomo.family/r/imlast999' },
+  axiom: { label: 'Axiom (@imlast999)', url: 'https://axiom.trade/@imlast999' },
+  sharks: { label: 'Millionaire Sharks', url: 'https://millionairesharks.com' },
+  millionairesharks: { label: 'Millionaire Sharks', url: 'https://millionairesharks.com' },
+  cs2: { label: 'CS2 Market Arbitrage (GitHub)', url: 'https://github.com/imlast999/cs-arbitrage' },
+  lastedge: { label: 'LastEdge (/lastedge)', url: '/lastedge' },
+  web3: { label: 'Web3 Vault (/web3)', url: '/web3' },
+}
+
 const AVAILABLE_COMMANDS = [
   'about',
   'setup',
   'skills',
   'projects',
   'lastedge',
+  'sharks',
+  'cs2',
   'socials',
+  'wallets',
+  'open',
+  'ping',
+  'uptime',
   'web3',
   'contact',
   'whoami',
   'uname',
+  'pwd',
+  'id',
+  'date',
+  'echo',
   'ls',
+  'cat',
   'matrix',
   'history',
   'clear',
@@ -105,13 +145,22 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
               {'  '}setup       hardware specs and workstation rig{'\n'}
               {'  '}skills      technical competencies and stack{'\n'}
               {'  '}projects    featured applications and repos{'\n'}
-              {'  '}lastedge    LastEdge CLI (--help, --status, --pillars, --research){'\n'}
+              {'  '}lastedge    LastEdge CLI (--help, --status, --pillars, --research, --brokers){'\n'}
+              {'  '}sharks      Millionaire Sharks overview{'\n'}
+              {'  '}cs2         CS2 Market Arbitrage overview{'\n'}
               {'  '}socials     connected network endpoints{'\n'}
+              {'  '}wallets     show &amp; copy EVM / Solana addresses (copy evm | copy sol){'\n'}
+              {'  '}open &lt;key&gt;  open any social or project in a new tab{'\n'}
+              {'  '}ping        check endpoints &amp; LastEdge VPS readiness{'\n'}
+              {'  '}uptime      show session &amp; LastEdge incubation uptime{'\n'}
               {'  '}web3        open decentralized on-chain hub{'\n'}
               {'  '}contact     direct communication channels{'\n'}
               {'  '}whoami      print current user identity{'\n'}
               {'  '}uname       print system kernel and architecture{'\n'}
-              {'  '}ls          list directory contents{'\n'}
+              {'  '}pwd / id    print working directory or user id{'\n'}
+              {'  '}date        print current UTC &amp; local timestamp{'\n'}
+              {'  '}echo &lt;msg&gt;  print text to stdout{'\n'}
+              {'  '}ls / cat    list or read virtual files{'\n'}
               {'  '}matrix      digital stream simulation{'\n'}
               {'  '}history     view command history{'\n'}
               {'  '}clear       wipe terminal screen{'\n'}
@@ -123,7 +172,6 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
 
       case 'lastedge':
       case 'lastedge --open':
-      case 'open lastedge':
         newHistory.push({
           id: `out-${Date.now()}`,
           type: 'output',
@@ -228,8 +276,148 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         })
         break
 
+      case 'sharks':
+      case 'millionairesharks':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <span className="text-red-400 font-semibold">[Millionaire Sharks]</span> Co-Founder &amp; Lead Engineer{'\n'}
+              {'  '}portal:  https://millionairesharks.com (EVM Whitelist, 10-character Lore, Bankscape 2D game){'\n'}
+              {'  '}bot:     https://github.com/imlast999/telegram-community-bot (TypeScript, grammY, Prisma){'\n'}
+              {'  '}tip:     run &apos;open sharks&apos; to launch in a new tab
+            </div>
+          ),
+        })
+        break
+
+      case 'cs2':
+      case 'cs-arbitrage':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <span className="text-amber-400 font-semibold">[CS2 Market Arbitrage]</span> Cross-Market Spread Monitor{'\n'}
+              {'  '}stack:   Python, algorithmic spread &amp; liquidity tracking across CS2 skin markets{'\n'}
+              {'  '}repo:    https://github.com/imlast999/cs-arbitrage{'\n'}
+              {'  '}tip:     run &apos;open cs2&apos; to open the repo in a new tab
+            </div>
+          ),
+        })
+        break
+
+      case 'wallets':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              evm wallet: 0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f{'\n'}
+              solana:     Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE{'\n'}
+              <span className="text-zinc-500">tip: run &apos;copy evm&apos; or &apos;copy sol&apos; to copy to clipboard</span>
+            </div>
+          ),
+        })
+        break
+
+      case 'copy evm':
+        navigator.clipboard?.writeText('0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f')
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+              copied EVM wallet: 0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f
+            </div>
+          ),
+        })
+        break
+
+      case 'copy sol':
+      case 'copy solana':
+        navigator.clipboard?.writeText('Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE')
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+              copied Solana wallet: Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE
+            </div>
+          ),
+        })
+        break
+
+      case 'pwd':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+              /home/imlast999
+            </div>
+          ),
+        })
+        break
+
+      case 'id':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+              uid=1000(imlast999) gid=1000(builders) groups=1000(builders),27(sudo)
+            </div>
+          ),
+        })
+        break
+
+      case 'date':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+              {new Date().toUTCString()}
+            </div>
+          ),
+        })
+        break
+
+      case 'uptime':
+      case 'ping':
+      case 'ping lastedge': {
+        const incStart = new Date('2026-11-18T00:00:00Z').getTime()
+        const days = Math.max(0, Math.floor((Date.now() - incStart) / 86400000))
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <span className="text-emerald-400">[ping / uptime]</span>{'\n'}
+              {'  '}imlast999.is-a.dev     HTTP 200 · static edge{'\n'}
+              {'  '}lastedge (VPS)       Debian 13 + Wine 11 demo · incubation day {days} (since 2026-11-18){'\n'}
+              {'  '}                     <span className="text-zinc-500">live VPS uptime telemetry endpoint: pending setup</span>
+            </div>
+          ),
+        })
+        break
+      }
+
+      case 'open':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              usage: open &lt;target&gt; (opens in a new tab){'\n'}
+              targets: instagram, ig dump, x, tiktok, telegram, alpha gc, twitch, stats.fm, steam, roblox, github, fomo, axiom, sharks, cs2, lastedge, web3
+            </div>
+          ),
+        })
+        break
       case 'web3':
-      case 'open web3':
         newHistory.push({
           id: `out-${Date.now()}`,
           type: 'output',
@@ -440,6 +628,11 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         executeCommand('skills')
         return
 
+      case 'cat projects/':
+      case 'cat projects':
+        executeCommand('projects')
+        return
+
       case 'matrix':
         setIsMatrixRunning(true)
         newHistory.push({
@@ -465,7 +658,77 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         setInputVal('')
         return
 
-      default:
+      default: {
+        if (lowerCmd.startsWith('open ')) {
+          const targetKey = lowerCmd.slice(5).trim()
+          const entry = OPEN_TARGETS[targetKey]
+          if (entry) {
+            window.open(entry.url, '_blank', 'noopener,noreferrer')
+            newHistory.push({
+              id: `out-${Date.now()}`,
+              type: 'output',
+              content: (
+                <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                  [open] launching {entry.label} in a new tab...
+                </div>
+              ),
+            })
+          } else {
+            newHistory.push({
+              id: `err-${Date.now()}`,
+              type: 'error',
+              content: (
+                <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                  open: unknown target &apos;{targetKey}&apos;. Run &apos;open&apos; to see available targets.
+                </div>
+              ),
+            })
+          }
+          break
+        }
+
+        if (lowerCmd.startsWith('echo ')) {
+          const msg = trimmed.slice(5)
+          newHistory.push({
+            id: `out-${Date.now()}`,
+            type: 'output',
+            content: (
+              <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                {msg}
+              </div>
+            ),
+          })
+          break
+        }
+
+        if (lowerCmd.startsWith('cat ')) {
+          const file = trimmed.slice(4).trim()
+          newHistory.push({
+            id: `err-${Date.now()}`,
+            type: 'error',
+            content: (
+              <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                cat: {file}: No such file or directory
+              </div>
+            ),
+          })
+          break
+        }
+
+        if (lowerCmd.startsWith('ping ')) {
+          const host = trimmed.slice(5).trim()
+          newHistory.push({
+            id: `out-${Date.now()}`,
+            type: 'output',
+            content: (
+              <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+                PING {host}: live telemetry endpoint not configured yet (check &apos;ping&apos; or &apos;uptime&apos;)
+              </div>
+            ),
+          })
+          break
+        }
+
         newHistory.push({
           id: `err-${Date.now()}`,
           type: 'error',
@@ -476,6 +739,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
           ),
         })
         break
+      }
     }
 
     setHistory(newHistory)
