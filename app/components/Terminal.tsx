@@ -73,6 +73,36 @@ const AVAILABLE_COMMANDS = [
   'help',
 ]
 
+interface UptimeService {
+  name: string
+  status: 'RUNNING' | 'STOPPED' | 'DEGRADED' | 'UNKNOWN'
+  uptime_seconds: number
+}
+
+interface UptimeResponse {
+  ok: boolean
+  configured?: boolean
+  stale?: boolean
+  age_seconds?: number
+  snapshot?: {
+    host: string
+    updated_at: string
+    services: UptimeService[]
+  } | null
+  error?: string
+}
+
+function formatDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds))
+  const days = Math.floor(s / 86400)
+  const hours = Math.floor((s % 86400) / 3600)
+  const mins = Math.floor((s % 3600) / 60)
+  const secs = s % 60
+  if (days > 0) return `${days}d ${hours}h ${mins}m`
+  if (hours > 0) return `${hours}h ${mins}m ${secs}s`
+  return `${mins}m ${secs}s`
+}
+
 export default function Terminal({ onExploreProjects }: TerminalProps) {
   const [inputVal, setInputVal] = useState('')
   const [commandHistory, setCommandHistory] = useState<string[]>([])
@@ -392,18 +422,81 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
       case 'ping lastedge': {
         const incStart = new Date('2026-11-18T00:00:00Z').getTime()
         const days = Math.max(0, Math.floor((Date.now() - incStart) / 86400000))
+        const outId = `out-${Date.now()}-${Math.random()}`
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: outId,
           type: 'output',
           content: (
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
               <span className="text-emerald-400">[ping / uptime]</span>{'\n'}
               {'  '}imlast999.is-a.dev     HTTP 200 · static edge{'\n'}
               {'  '}lastedge (VPS)       Debian 13 + Wine 11 demo · incubation day {days} (since 2026-11-18){'\n'}
-              {'  '}                     <span className="text-zinc-500">live VPS uptime telemetry endpoint: pending setup</span>
+              {'  '}                     <span className="text-zinc-500">querying live LastEdge VPS telemetry...</span>
             </div>
           ),
         })
+
+        void (async () => {
+          try {
+            const res = await fetch('/api/lastedge-uptime', { cache: 'no-store' })
+            const data = (await res.json()) as UptimeResponse
+            const snap = data.snapshot
+            const updatedNode = (
+              <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+                <span className="text-emerald-400">[ping / uptime]</span>{'\n'}
+                {'  '}imlast999.is-a.dev     HTTP 200 · static edge{'\n'}
+                {'  '}lastedge (VPS)       Debian 13 + Wine 11 demo · incubation day {days} (since 2026-11-18){'\n'}
+                {snap && snap.services.length > 0 ? (
+                  <>
+                    {'\n'}
+                    {'  '}
+                    <span className="text-cyan-400">services ({snap.host})</span>
+                    {' · '}
+                    <span className={data.stale ? 'text-amber-400' : 'text-zinc-400'}>
+                      heartbeat {formatDuration(data.age_seconds ?? 0)} ago{data.stale ? ' (STALE)' : ''}
+                    </span>
+                    {'\n'}
+                    {snap.services.map((svc) => {
+                      const color =
+                        svc.status === 'RUNNING'
+                          ? 'text-emerald-400'
+                          : svc.status === 'DEGRADED'
+                            ? 'text-amber-400'
+                            : 'text-red-400'
+                      return (
+                        <React.Fragment key={svc.name}>
+                          {'    '}
+                          {svc.name.padEnd(18, ' ')}
+                          <span className={color}>{svc.status.padEnd(9, ' ')}</span>
+                          {'  up '}
+                          {formatDuration(svc.uptime_seconds)}
+                          {'\n'}
+                        </React.Fragment>
+                      )
+                    })}
+                  </>
+                ) : (
+                  <>
+                    {'  '}                     <span className="text-zinc-500">
+                      {data.ok ? 'awaiting first VPS telemetry push (/api/lastedge-uptime)' : `telemetry error: ${data.error || 'unavailable'}`}
+                    </span>
+                  </>
+                )}
+              </div>
+            )
+            setHistory((prev) => prev.map((item) => (item.id === outId ? { ...item, content: updatedNode } : item)))
+          } catch {
+            const errNode = (
+              <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+                <span className="text-emerald-400">[ping / uptime]</span>{'\n'}
+                {'  '}imlast999.is-a.dev     HTTP 200 · static edge{'\n'}
+                {'  '}lastedge (VPS)       Debian 13 + Wine 11 demo · incubation day {days} (since 2026-11-18){'\n'}
+                {'  '}                     <span className="text-amber-400">telemetry endpoint unreachable</span>
+              </div>
+            )
+            setHistory((prev) => prev.map((item) => (item.id === outId ? { ...item, content: errNode } : item)))
+          }
+        })()
         break
       }
 
