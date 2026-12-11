@@ -105,6 +105,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
               {'  '}setup       hardware specs and workstation rig{'\n'}
               {'  '}skills      technical competencies and stack{'\n'}
               {'  '}projects    featured applications and repos{'\n'}
+              {'  '}lastedge    LastEdge CLI (--help, --status, --pillars, --research){'\n'}
               {'  '}socials     connected network endpoints{'\n'}
               {'  '}web3        open decentralized on-chain hub{'\n'}
               {'  '}contact     direct communication channels{'\n'}
@@ -121,6 +122,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         break
 
       case 'lastedge':
+      case 'lastedge --open':
       case 'open lastedge':
         newHistory.push({
           id: `out-${Date.now()}`,
@@ -134,6 +136,96 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         setTimeout(() => {
           window.location.href = '/lastedge'
         }, 250)
+        break
+
+      case 'lastedge --help':
+      case 'lastedge -h':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <span className="text-emerald-400 font-semibold">lastedge</span> — Research. Validate. Execute.{'\n\n'}
+              usage: lastedge [flag]{'\n'}
+              {'  '}--status     dated status snapshot (11 December 2026){'\n'}
+              {'  '}--pillars    Six Pillars 2.1.0 validation suite overview{'\n'}
+              {'  '}--research   December 2026 portfolio research (H-058/H-059/H-066){'\n'}
+              {'  '}--brokers    platform &amp; BROKER_BACKEND configuration{'\n'}
+              {'  '}--open       open dedicated /lastedge page{'\n'}
+              {'  '}--help       show this help message
+            </div>
+          ),
+        })
+        break
+
+      case 'lastedge --status':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <span className="text-emerald-400">[lastedge --status]</span> snapshot as of 11 December 2026{'\n'}
+              demo incubation:      H-023 (BTC) + H-026 (gold) since 2026-11-18 (Just2Trade demo){'\n'}
+              validated strategies: 0 (still none validated){'\n'}
+              real-money trading:   none anywhere{'\n'}
+              60-day challenge:     paused until at least 1 strategy per pair passes validation{'\n'}
+              mobile app:           com.lastedge.app v1.1.297 (Google Play){'\n'}
+              linux stack:          Debian 13 headless · Wine 11 + RPyC bridge (demo)
+            </div>
+          ),
+        })
+        break
+
+      case 'lastedge --pillars':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <span className="text-emerald-400">[Six Pillars 2.1.0]</span> 6 pillars + hashed verdict · 0/75 planted-edge false positives{'\n'}
+              {'  '}P1  Edge-Origin / Monte Carlo ruin &amp; prop breach{'\n'}
+              {'  '}P2  Walk-Forward (out-of-sample WFE){'\n'}
+              {'  '}P3  Overfitting (Deflated Sharpe Ratio + PBO, trial ledger){'\n'}
+              {'  '}P4  Payoff &amp; Friction (spread, commission, slippage){'\n'}
+              {'  '}P5  Regimes (regime &amp; out-of-period stress testing){'\n'}
+              {'  '}P6  Edge Origin &amp; Robustness (500 random entries, exit plateau, MFE capture){'\n'}
+              headline result: none validated (hold-out locked after 2026-05-13 17:00 UTC)
+            </div>
+          ),
+        })
+        break
+
+      case 'lastedge --research':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <span className="text-emerald-400">[December 2026 research]</span> 2020-2026 · fxlivecapital 1.0x{'\n'}
+              {'  '}3-asset portfolio (H-058 + H-059 + H-066): PF 1.76 | max closed DD 6.26% | MC prop breach 0.32%{'\n'}
+              {'  '}H-066 (EURUSD D1): MARGINAL | score 110 | 5/6 PASS (P1+P3+P4+P5+P6) | PF 1.47 | DSR p = 0.036{'\n'}
+              {'  '}H-059 (BTCEUR H4): MARGINAL | score 90 | 0 FAIL | PF 1.61{'\n'}
+              {'  '}H-058 + H-059:     corr 0.08 | PF 1.62-1.74 | MC prop breach &lt;1%{'\n'}
+              status: Still none validated.
+            </div>
+          ),
+        })
+        break
+
+      case 'lastedge --brokers':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <span className="text-emerald-400">[core/broker]</span> BROKER_BACKEND = mt5 | ctrader | sim{'\n'}
+              {'  '}multi-account: engine/run_multi.py (ACCOUNTS=ACC1,ACC3 · ACC1..ACC4 .env format){'\n'}
+              {'  '}windows:       native MetaTrader5 Python API + cTrader Open API{'\n'}
+              {'  '}linux:         MT5 under Wine 11 + RPyC bridge + cTrader Open API{'\n'}
+              {'  '}ctrader state: connector complete &amp; tested offline; app registration &amp; demo pending
+            </div>
+          ),
+        })
         break
 
       case 'web3':
