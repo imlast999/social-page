@@ -40,7 +40,7 @@ const SOCIAL_ITEMS: SocialItem[] = [
   {
     id: 'twitter',
     label: 'twitter',
-    href: 'https://twitter.com/imlast999',
+    href: 'https://x.com/imlast999',
     brandColor: '#1DA1F2',
     glowColor: 'rgba(29, 161, 242, 0.35)',
   },
@@ -559,14 +559,6 @@ export default function SocialLinksMatrix() {
   }, [])
 
   useEffect(() => {
-    // Ensure viewport always starts at the top (links matrix first)
-    if (typeof window !== 'undefined') {
-      if ('scrollRestoration' in window.history) {
-        window.history.scrollRestoration = 'manual'
-      }
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
-    }
-
     setMounted(true)
     lastWidthRef.current = window.innerWidth
     computeNonOverlappingPositions()
@@ -697,7 +689,7 @@ export default function SocialLinksMatrix() {
   return (
     <main
       ref={containerRef}
-      className="relative min-h-screen w-full bg-[#050508] overflow-x-clip select-none"
+      className="relative min-h-screen w-full bg-[#050508] overflow-x-clip"
     >
       {/* Interactive Space Background Canvas (Fixed behind all sections) */}
       <canvas
@@ -818,7 +810,7 @@ export default function SocialLinksMatrix() {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="outline-none focus:outline-none no-underline block text-left"
+                      className="focus-visible:outline-2 focus-visible:outline-emerald-400 focus-visible:outline-offset-4 rounded-sm no-underline block text-left"
                       aria-label={`open ${item.label}`}
                       onMouseEnter={(e) => handleMouseEnter(e.currentTarget)}
                       onMouseLeave={(e) => handleMouseLeave(e.currentTarget)}
@@ -859,7 +851,7 @@ export default function SocialLinksMatrix() {
                       aria-label={`open ${item.subLink.label}`}
                       onMouseEnter={(e) => handleMouseEnter(e.currentTarget)}
                       onMouseLeave={(e) => handleMouseLeave(e.currentTarget)}
-                      className="absolute -bottom-5 right-0 outline-none focus:outline-none no-underline block text-left z-20"
+                      className="absolute -bottom-7 right-0 focus-visible:outline-2 focus-visible:outline-emerald-400 focus-visible:outline-offset-4 rounded-sm no-underline block text-left z-20"
                     >
                       <div
                         className="group relative inline-block cursor-pointer"
@@ -900,7 +892,7 @@ export default function SocialLinksMatrix() {
                   key={item.id}
                   href={item.href}
                   onClick={(e) => handleInternalNavigate(e, item.href)}
-                  className="outline-none focus:outline-none no-underline block text-left z-10"
+                  className="focus-visible:outline-2 focus-visible:outline-emerald-400 focus-visible:outline-offset-4 rounded-sm no-underline block text-left z-10"
                   aria-label={`open ${item.label}`}
                   {...commonProps}
                 >
@@ -915,7 +907,7 @@ export default function SocialLinksMatrix() {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="outline-none focus:outline-none no-underline block text-left z-10"
+                className="focus-visible:outline-2 focus-visible:outline-emerald-400 focus-visible:outline-offset-4 rounded-sm no-underline block text-left z-10"
                 aria-label={`open ${item.label}`}
                 {...commonProps}
               >
@@ -930,10 +922,10 @@ export default function SocialLinksMatrix() {
           <button
             type="button"
             onClick={() => scrollToSection('terminal-section')}
-            className="group flex flex-col items-center gap-2 text-zinc-500 hover:text-zinc-200 transition-colors cursor-pointer outline-none"
+            className="group flex flex-col items-center gap-2 text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-400 focus-visible:outline-offset-4 rounded-sm"
             aria-label="Scroll to terminal section"
           >
-            <span className="text-[11px] font-mono tracking-widest uppercase opacity-70 group-hover:opacity-100 transition-opacity">
+            <span className="text-[11px] font-mono tracking-widest uppercase transition-opacity">
               scroll to explore
             </span>
             <div className="w-5 h-8 rounded-full border border-zinc-700/80 flex items-start justify-center p-1 group-hover:border-zinc-500 transition-colors">
@@ -973,7 +965,7 @@ export default function SocialLinksMatrix() {
           <span>↑</span>
         </button>
 
-        <div className="text-xs font-mono text-zinc-500 flex items-center justify-center gap-2 flex-wrap">
+        <div className="text-xs font-mono text-zinc-400 flex items-center justify-center gap-2 flex-wrap">
           <span>imlast999</span>
           <span>·</span>
           <span className="text-emerald-400/80">imlast999.is-a.dev</span>

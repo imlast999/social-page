@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 interface HistoryItem {
   id: string
@@ -104,6 +105,7 @@ function formatDuration(totalSeconds: number): string {
 }
 
 export default function Terminal({ onExploreProjects }: TerminalProps) {
+  const router = useRouter()
   const [inputVal, setInputVal] = useState('')
   const [commandHistory, setCommandHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState<number>(-1)
@@ -214,7 +216,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
           ),
         })
         setTimeout(() => {
-          window.location.href = '/lastedge'
+          router.push('/lastedge')
         }, 250)
         break
 
@@ -348,38 +350,116 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
             <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
               evm wallet: 0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f{'\n'}
               solana:     Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE{'\n'}
-              <span className="text-zinc-500">tip: run &apos;copy evm&apos; or &apos;copy sol&apos; to copy to clipboard</span>
+              <span className="text-zinc-400">tip: run &apos;copy evm&apos; or &apos;copy sol&apos; to copy to clipboard</span>
             </div>
           ),
         })
         break
 
-      case 'copy evm':
-        navigator.clipboard?.writeText('0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f')
+      case 'copy evm': {
+        const outId = `out-${Date.now()}-${Math.random()}`
+        const addr = '0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f'
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: outId,
           type: 'output',
           content: (
             <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
-              copied EVM wallet: 0x2232047f31888e6EAdC21d920E8FC4BD3ccDE13f
+              copying EVM wallet...
             </div>
           ),
         })
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard
+            .writeText(addr)
+            .then(() => {
+              setHistory((prev) =>
+                prev.map((item) =>
+                  item.id === outId
+                    ? {
+                        ...item,
+                        content: (
+                          <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                            copied EVM wallet: {addr}
+                          </div>
+                        ),
+                      }
+                    : item
+                )
+              )
+            })
+            .catch(() => {
+              setHistory((prev) =>
+                prev.map((item) =>
+                  item.id === outId
+                    ? {
+                        ...item,
+                        type: 'error',
+                        content: (
+                          <div className="text-amber-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                            clipboard blocked — copy manually: {addr}
+                          </div>
+                        ),
+                      }
+                    : item
+                )
+              )
+            })
+        }
         break
+      }
 
       case 'copy sol':
-      case 'copy solana':
-        navigator.clipboard?.writeText('Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE')
+      case 'copy solana': {
+        const outId = `out-${Date.now()}-${Math.random()}`
+        const addr = 'Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE'
         newHistory.push({
-          id: `out-${Date.now()}`,
+          id: outId,
           type: 'output',
           content: (
             <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
-              copied Solana wallet: Cf9T6dy3job16JEvGF1pw8qe3u9BGsMkDuXEc7XCwhCE
+              copying Solana wallet...
             </div>
           ),
         })
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard
+            .writeText(addr)
+            .then(() => {
+              setHistory((prev) =>
+                prev.map((item) =>
+                  item.id === outId
+                    ? {
+                        ...item,
+                        content: (
+                          <div className="text-emerald-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                            copied Solana wallet: {addr}
+                          </div>
+                        ),
+                      }
+                    : item
+                )
+              )
+            })
+            .catch(() => {
+              setHistory((prev) =>
+                prev.map((item) =>
+                  item.id === outId
+                    ? {
+                        ...item,
+                        type: 'error',
+                        content: (
+                          <div className="text-amber-400 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                            clipboard blocked — copy manually: {addr}
+                          </div>
+                        ),
+                      }
+                    : item
+                )
+              )
+            })
+        }
         break
+      }
 
       case 'pwd':
         newHistory.push({
@@ -523,7 +603,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
           ),
         })
         setTimeout(() => {
-          window.location.href = '/web3'
+          router.push('/web3')
         }, 250)
         break
 
@@ -861,7 +941,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
             type: 'output',
             content: (
               <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
-                PING {host}: live telemetry endpoint not configured yet (check &apos;ping&apos; or &apos;uptime&apos;)
+                ping {host}: only &apos;ping&apos; (LastEdge VPS) and &apos;imlast999.is-a.dev&apos; are monitored. Run &apos;ping&apos; or &apos;uptime&apos;.
               </div>
             ),
           })
@@ -1039,6 +1119,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
               <input
                 ref={inputRef}
                 type="text"
+                aria-label="Terminal command input"
                 value={inputVal}
                 onChange={(e) => setInputVal(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -1049,6 +1130,25 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
               />
             </div>
           </form>
+
+          {/* Clickable quick commands for non-CLI visitors */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-zinc-800/70">
+            <span className="text-[11px] text-zinc-400 mr-1 select-none">quick:</span>
+            {['about', 'projects', 'uptime', 'wallets', 'help'].map((cmd) => (
+              <button
+                key={cmd}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  executeCommand(cmd)
+                  inputRef.current?.focus({ preventScroll: true })
+                }}
+                className="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 hover:border-emerald-500/50 text-[11px] font-mono text-zinc-300 hover:text-emerald-300 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-400"
+              >
+                {cmd}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

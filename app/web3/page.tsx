@@ -100,20 +100,28 @@ export default function Web3Page() {
     return () => observer.disconnect()
   }, [])
 
-  const handleCopyEvm = () => {
-    navigator.clipboard.writeText(EVM_ADDRESS)
-    setCopiedEvm(true)
-    setTimeout(() => setCopiedEvm(false), 2000)
+  const handleCopyEvm = async () => {
+    try {
+      await navigator.clipboard.writeText(EVM_ADDRESS)
+      setCopiedEvm(true)
+      setTimeout(() => setCopiedEvm(false), 2000)
+    } catch {
+      // Clipboard API unavailable
+    }
   }
 
-  const handleCopySol = () => {
-    navigator.clipboard.writeText(SOL_ADDRESS)
-    setCopiedSol(true)
-    setTimeout(() => setCopiedSol(false), 2000)
+  const handleCopySol = async () => {
+    try {
+      await navigator.clipboard.writeText(SOL_ADDRESS)
+      setCopiedSol(true)
+      setTimeout(() => setCopiedSol(false), 2000)
+    } catch {
+      // Clipboard API unavailable
+    }
   }
 
   return (
-    <main className="min-h-screen w-full bg-[#08080c] text-zinc-100 select-none relative overflow-x-hidden font-silkscreen antialiased pb-16">
+    <main className="min-h-screen w-full bg-[#08080c] text-zinc-100 relative overflow-x-hidden font-silkscreen antialiased pb-16">
       {/* 16-Bit Retro Pixel Grid Texture */}
       <div className="pointer-events-none fixed inset-0 z-0 bg-cyber-grid opacity-25" />
       
