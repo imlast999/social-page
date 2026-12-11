@@ -35,7 +35,7 @@ const MONOREPO_PARTS = [
     summary:
       'Execution, risk safeguards, shared signal gate, and broker adapters (MT5 / cTrader / sim).',
     detail:
-      'Runs isolated mini-bots across MT5 and cTrader accounts from one .env via engine/run_multi.py (ACCOUNTS=ACC1,ACC3, ACC1..ACC4 .env format).',
+      'Runs isolated mini-bots across MT5 and cTrader accounts from one .env via engine/run_multi.py (ACCOUNTS=ACC1,ACC3 · ACC1..ACC4 .env format).',
   },
   {
     dir: 'app/',
@@ -97,38 +97,38 @@ const SIX_PILLAR_CARDS = [
   },
   {
     id: '02',
-    name: 'Pillar 02 [TODO: confirm]',
+    name: 'Walk-Forward',
     status: 'TRIAL LEDGER',
     summary:
-      'Exact pillar name is not listed in the LastEdge-Linux README. Part of the 6-pillar suite where every trial is recorded in the trial ledger.',
+      'Out-of-sample walk-forward validation with walk-forward efficiency (WFE).',
   },
   {
     id: '03',
-    name: 'Pillar 03 [TODO: confirm]',
+    name: 'Overfitting',
     status: 'LIVE-FAITHFUL GATE',
     summary:
-      'Exact pillar name is not listed in the LastEdge-Linux README. Validation shares the Engine signal gate, closed-bar policy, and real cost functions.',
+      'Deflated Sharpe Ratio + PBO with every trial counted in the trial ledger.',
   },
   {
     id: '04',
-    name: 'Pillar 04 [TODO: confirm]',
+    name: 'Payoff & Friction',
     status: 'PLANTED-EDGE SELF-TEST',
     summary:
-      'Exact pillar name is not listed in the LastEdge-Linux README. The 2.1.0 suite is self-tested with planted edges and recorded 0/75 false positives.',
+      'Cost sensitivity — spread, commission and slippage applied to the payoff.',
   },
   {
     id: '05',
-    name: 'Pillar 05 [TODO: confirm]',
+    name: 'Regimes',
     status: 'LOCKED HOLD-OUT',
     summary:
-      'Exact pillar name is not listed in the LastEdge-Linux README. Long UTC history validation with hold-out locked after 2026-05-13 17:00 UTC.',
+      'Regime and out-of-period stress testing.',
   },
   {
     id: '06',
-    name: 'Pillar 06 [TODO: confirm]',
+    name: 'Edge Origin & Robustness',
     status: 'HASHED VERDICT',
     summary:
-      'Exact pillar name is not listed in the LastEdge-Linux README. Produces a hashed verdict across all 6 pillars; every tested strategy on long history was REJECTED.',
+      'Entries tested against 500 random entries, exit-parameter plateau, and MFE capture.',
   },
 ]
 
@@ -606,6 +606,24 @@ export default function LastEdgePage() {
                 pre-registered, on a {LASTEDGE_STATUS.incubationAccount}. Incubation is a forward
                 test, not a promotion.
               </p>
+            </div>
+            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2.5 flex flex-col justify-between">
+              <div className="space-y-2">
+                <a
+                  href="https://fxlivecapital.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 font-mono text-xs tracking-wider pixel-button transition-colors"
+                >
+                  Open a free FX Live Capital demo account
+                </a>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Demo only — virtual funds, no deposit. The demo is created inside the client area
+                  after registering a free account; no KYC documents were requested for the demo.
+                  This is the broker I used for my demo accounts; it is not an endorsement and not
+                  an affiliate link. Demo results are not live results.
+                </p>
+              </div>
             </div>
             <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
               <div className="font-mono text-xs text-emerald-400">Real-money trading</div>
