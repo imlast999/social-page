@@ -65,6 +65,7 @@ const AVAILABLE_COMMANDS = [
   'echo',
   'ls',
   'cat',
+  'cd',
   'matrix',
   'history',
   'clear',
@@ -161,6 +162,7 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
               {'  '}date        print current UTC &amp; local timestamp{'\n'}
               {'  '}echo &lt;msg&gt;  print text to stdout{'\n'}
               {'  '}ls / cat    list or read virtual files{'\n'}
+              {'  '}cd &lt;dir&gt;    navigate to projects/, web3/, or lastedge/{'\n'}
               {'  '}matrix      digital stream simulation{'\n'}
               {'  '}history     view command history{'\n'}
               {'  '}clear       wipe terminal screen{'\n'}
@@ -628,6 +630,36 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
         executeCommand('skills')
         return
 
+      case 'cd':
+      case 'cd ~':
+      case 'cd /':
+      case 'cd ..':
+        newHistory.push({
+          id: `out-${Date.now()}`,
+          type: 'output',
+          content: (
+            <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+              /home/imlast999
+            </div>
+          ),
+        })
+        break
+
+      case 'cd projects':
+      case 'cd projects/':
+        executeCommand('projects')
+        return
+
+      case 'cd web3':
+      case 'cd web3/':
+        executeCommand('web3')
+        return
+
+      case 'cd lastedge':
+      case 'cd lastedge/':
+        executeCommand('lastedge')
+        return
+
       case 'cat projects/':
       case 'cat projects':
         executeCommand('projects')
@@ -695,6 +727,20 @@ export default function Terminal({ onExploreProjects }: TerminalProps) {
             content: (
               <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
                 {msg}
+              </div>
+            ),
+          })
+          break
+        }
+
+        if (lowerCmd.startsWith('cd ')) {
+          const dir = trimmed.slice(3).trim()
+          newHistory.push({
+            id: `err-${Date.now()}`,
+            type: 'error',
+            content: (
+              <div className="text-zinc-300 font-mono text-xs sm:text-sm whitespace-pre-wrap">
+                zsh: cd: no such file or directory: {dir}
               </div>
             ),
           })
