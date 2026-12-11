@@ -22,10 +22,12 @@ import urllib.request
 from typing import Any
 
 
+HEALTH_HOST = os.environ.get("LASTEDGE_HEALTH_HOST", "127.0.0.1").strip() or "127.0.0.1"
+
 HEALTH_ENDPOINTS: list[tuple[str, str]] = [
-    ("engine-mt5", "http://127.0.0.1:8081/api/health"),
-    ("app-j2t", "http://127.0.0.1:8080/api/health"),
-    ("lab-j2t", "http://127.0.0.1:8082/api/health"),
+    ("engine-mt5", f"http://{HEALTH_HOST}:8081/api/health"),
+    ("app-j2t", f"http://{HEALTH_HOST}:8080/api/health"),
+    ("lab-j2t", f"http://{HEALTH_HOST}:8082/api/health"),
 ]
 
 # Fallback process patterns when supervisorctl is not in PATH or lacks permission.
