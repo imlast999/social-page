@@ -229,9 +229,32 @@ const PUBLIC_LINKS = [
   },
 ]
 
+const VIP_SIGNALS_ENABLED = process.env.NEXT_PUBLIC_VIP_SIGNALS_ENABLED === 'true'
+
 export default function LastEdgePage() {
   const [activeStep, setActiveStep] = useState(0)
   const [uptime, setUptime] = useState<UptimeResponse | null>(null)
+  const [checkoutLoading, setCheckoutLoading] = useState(false)
+  const [checkoutError, setCheckoutError] = useState<string | null>(null)
+
+  const handleVipCheckout = async () => {
+    if (!VIP_SIGNALS_ENABLED || checkoutLoading) return
+    setCheckoutLoading(true)
+    setCheckoutError(null)
+    try {
+      const res = await fetch('/api/stripe/checkout', { method: 'POST' })
+      const data = await res.json()
+      if (res.ok && data?.url) {
+        window.location.href = data.url
+        return
+      }
+      setCheckoutError(data?.error || 'Could not start Stripe checkout.')
+    } catch {
+      setCheckoutError('Network error starting checkout.')
+    } finally {
+      setCheckoutLoading(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -849,6 +872,107 @@ export default function LastEdgePage() {
                 </li>
               </ol>
             </div>
+          </div>
+        </section>
+
+        {/* ================================================================ */}
+        {/* 7b. VIP SIGNALS TELEGRAM CHANNEL (STRIPE + SINGLE-USE INVITE)    */}
+        {/* ================================================================ */}
+        <section id="vip-signals" className="space-y-6 pt-6 border-t border-zinc-800/80 scroll-mt-8">
+          <div className="space-y-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-400">
+              VIP Signals · Telegram
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+              Private VIP Signals Channel
+            </h2>
+          </div>
+
+          <div className="relative rounded-2xl border border-zinc-800 bg-zinc-950 overflow-hidden">
+            {/* Underlying VIP menu (blurred & non-interactive while fogged) */}
+            <div
+              className={
+                VIP_SIGNALS_ENABLED
+                  ? 'p-6 sm:p-8 space-y-6'
+                  : 'p-6 sm:p-8 space-y-6 blur-[6px] opacity-40 pointer-events-none select-none'
+              }
+              aria-hidden={!VIP_SIGNALS_ENABLED}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] text-emerald-300">
+                    SINGLE-USE TELEGRAM INVITE · STRIPE CHECKOUT
+                  </span>
+                  <h3 className="text-xl font-semibold text-white">
+                    LastEdge Private Signals Access
+                  </h3>
+                  <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
+                    Automated real-time signal alerts from Six Pillars v2 validated strategies,
+                    delivered directly to a private Telegram channel.
+                  </p>
+                </div>
+                <div className="text-left sm:text-right">
+                  <p className="font-mono text-2xl font-semibold text-white">Stripe</p>
+                  <p className="font-mono text-[11px] text-zinc-400">
+                    1-time personal invite link per checkout
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-zinc-300">
+                <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 space-y-1">
+                  <p className="font-mono text-[11px] text-emerald-400">01 · VALIDATED ONLY</p>
+                  <p className="text-zinc-400">
+                    Only strategies that pass Six Pillars v2 + locked hold-out.
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 space-y-1">
+                  <p className="font-mono text-[11px] text-emerald-400">02 · INSTANT LINK</p>
+                  <p className="text-zinc-400">
+                    Unique single-use Telegram invite generated automatically after payment.
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 space-y-1">
+                  <p className="font-mono text-[11px] text-emerald-400">03 · TRANSPARENT</p>
+                  <p className="text-zinc-400">
+                    Entry, SL, TP, risk sizing, and full audit trail per trade.
+                  </p>
+                </div>
+              </div>
+
+              {checkoutError && (
+                <p className="font-mono text-xs text-red-400">{checkoutError}</p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/80">
+                <span className="font-mono text-[11px] text-zinc-400">
+                  Powered by Stripe · Single-use link bound to checkout session
+                </span>
+                <button
+                  type="button"
+                  onClick={handleVipCheckout}
+                  disabled={!VIP_SIGNALS_ENABLED || checkoutLoading}
+                  className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-zinc-950 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  {checkoutLoading ? 'Redirecting to Stripe...' : 'Pay with Stripe & Get Link'}
+                </button>
+              </div>
+            </div>
+
+            {/* Fog overlay when VIP signals are not available yet */}
+            {!VIP_SIGNALS_ENABLED && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-b from-[#08080c]/75 via-[#08080c]/85 to-[#08080c]/90 backdrop-blur-md">
+                <span className="mb-3 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-700/80 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300">
+                  Locked · Validation Pending
+                </span>
+                <p className="text-base sm:text-lg font-mono font-medium text-white max-w-md">
+                  The VIP Signals channel is not available yet...
+                </p>
+                <p className="mt-2 text-xs text-zinc-400 max-w-md">
+                  Access stays closed until at least one strategy passes Six Pillars v2 validation.
+                </p>
+              </div>
+            )}
           </div>
         </section>
 
