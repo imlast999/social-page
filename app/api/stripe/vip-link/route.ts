@@ -14,18 +14,16 @@ export async function GET(req: NextRequest) {
   }
 
   const secretKey = process.env.STRIPE_SECRET_KEY?.trim()
-  const botToken = process.env.TELEGRAM_VIP_BOT_TOKEN?.trim()
-  const channelId = process.env.TELEGRAM_VIP_CHANNEL_ID?.trim()
-
-  if (!secretKey || !botToken || !channelId) {
+  if (!secretKey) {
     return NextResponse.json(
-      { ok: false, error: 'Stripe or Telegram VIP environment variables are missing.' },
+      { ok: false, error: 'Stripe environment variables are missing.' },
       { status: 500 }
     )
   }
 
+  const botUsername = (process.env.TELEGRAM_VIP_BOT_USERNAME || 'LastEdgeBot').replace(/^@/, '')
+
   try {
-    // 1. Verify payment status with Stripe
     const sessionRes = await fetch(
       `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
       {
@@ -48,54 +46,19 @@ export async function GET(req: NextRequest) {
       )
     }
 
-    // 2. Return existing single-use link if already issued for this session (idempotent)
-    const existingLink = session.metadata?.telegram_invite_link
-    if (typeof existingLink === 'string' && existingLink.startsWith('https://t.me/')) {
-      return NextResponse.json({ ok: true, invite_link: existingLink, reused: true })
-    }
-
-    // 3. Create a fresh single-use Telegram invite link (member_limit = 1)
-    const expireUnix = Math.floor(Date.now() / 1000) + 60 * 60 * 24 // 24h to redeem
-    const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/createChatInviteLink`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: channelId,
-        name: `Stripe ${sessionId.slice(-10)}`,
-        member_limit: 1,
-        expire_date: expireUnix,
-      }),
-    })
-    const tgData = await tgRes.json()
-    const inviteLink = tgData?.result?.invite_link
-    if (!tgRes.ok || !tgData?.ok || !inviteLink) {
+    const subId = typeof session.subscription === 'string' ? session.subscription : ''
+    if (!subId || !/^sub_[a-zA-Z0-9]+$/.test(subId)) {
       return NextResponse.json(
-        { ok: false, error: tgData?.description || 'Failed to create Telegram invite link.' },
-        { status: 502 }
+        { ok: false, error: 'Subscription ID not found on this checkout session.' },
+        { status: 400 }
       )
     }
 
-    // 4. Persist link in Stripe session metadata so reloads cannot mint extra invites
-    const metaParams = new URLSearchParams({
-      'metadata[telegram_invite_link]': inviteLink,
-      'metadata[telegram_invite_issued_at]': new Date().toISOString(),
-    })
-    await fetch(
-      `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${secretKey}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: metaParams.toString(),
-      }
-    )
-
-    return NextResponse.json({ ok: true, invite_link: inviteLink, reused: false })
+    const botUrl = `https://t.me/${botUsername}?start=vip_${subId}`
+    return NextResponse.json({ ok: true, bot_url: botUrl, subscription_id: subId })
   } catch {
     return NextResponse.json(
-      { ok: false, error: 'Server error issuing VIP invite link.' },
+      { ok: false, error: 'Server error verifying Stripe checkout.' },
       { status: 500 }
     )
   }

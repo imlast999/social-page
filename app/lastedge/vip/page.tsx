@@ -8,7 +8,7 @@ function VipInviteContent() {
   const searchParams = useSearchParams()
   const sessionId = searchParams.get('session_id')
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [inviteLink, setInviteLink] = useState<string | null>(null)
+  const [botUrl, setBotUrl] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string>('')
 
   useEffect(() => {
@@ -26,8 +26,8 @@ function VipInviteContent() {
         )
         const data = await res.json()
         if (cancelled) return
-        if (res.ok && data?.ok && data?.invite_link) {
-          setInviteLink(data.invite_link)
+        if (res.ok && data?.ok && data?.bot_url) {
+          setBotUrl(data.bot_url)
           setStatus('ready')
         } else {
           setErrorMsg(data?.error || 'Could not verify payment.')
@@ -56,25 +56,26 @@ function VipInviteContent() {
         <div className="space-y-3">
           <h1 className="text-2xl font-semibold text-white">Verifying payment...</h1>
           <p className="text-sm text-zinc-400">
-            Confirming your Stripe checkout and generating a single-use Telegram invite link.
+            Confirming your Stripe subscription and preparing your Telegram verification link.
           </p>
         </div>
       )}
 
-      {status === 'ready' && inviteLink && (
+      {status === 'ready' && botUrl && (
         <div className="space-y-5">
-          <h1 className="text-2xl font-semibold text-white">Access granted</h1>
+          <h1 className="text-2xl font-semibold text-white">Subscription confirmed</h1>
           <p className="text-sm text-zinc-300 leading-relaxed">
-            Your personal invite link below works for <strong>1 user only</strong> and expires in
-            24 hours. Do not share it.
+            Click below to open <strong>@LastEdgeBot</strong> in Telegram and press{' '}
+            <strong>Start</strong>. The bot will issue your personal{' '}
+            <strong>single-use invite link</strong> and link your subscription.
           </p>
           <a
-            href={inviteLink}
+            href={botUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center w-full px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-mono text-xs font-semibold uppercase tracking-wider transition-colors"
           >
-            Join Private Telegram Channel →
+            Open @LastEdgeBot &amp; Get Single-Use Link →
           </a>
         </div>
       )}
