@@ -1,132 +1,226 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 
+/**
+ * Volumetric WebGL FBM Mist Overlay scoped to the locked VIP card,
+ * with offscreen pause (IntersectionObserver) and reduced-motion support.
+ */
 export function VipFogOverlay() {
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const [inView, setInView] = useState(true)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
-    const el = containerRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const obs = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.05 }
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
+    const container = containerRef.current
+    const canvas = canvasRef.current
+    if (!container || !canvas) return
+
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false })
+    if (!gl) return
+
+    const vsSource = `
+      attribute vec2 position;
+      void main() {
+        gl_Position = vec4(position, 0.0, 1.0);
+      }
+    `
+
+    const fsSource = `
+      precision highp float;
+      uniform float u_time;
+      uniform vec2 u_resolution;
+      uniform vec2 u_mouse;
+
+      float hash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+      }
+
+      float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+      }
+
+      float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 6; i++) {
+              v += a * noise(p);
+              p *= 2.0;
+              a *= 0.5;
+          }
+          return v;
+      }
+
+      void main() {
+          vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+          uv.x *= u_resolution.x / u_resolution.y;
+
+          vec2 mPos = u_mouse / u_resolution.xy;
+          mPos.x *= u_resolution.x / u_resolution.y;
+          float dist = distance(uv, mPos);
+
+          vec2 q = vec2(0.0);
+          q.x = fbm(uv + 0.07 * u_time);
+          q.y = fbm(uv + vec2(1.0, 1.0));
+
+          vec2 r = vec2(0.0);
+          r.x = fbm(uv + 1.0 * q + vec2(1.7, 9.2) + 0.15 * u_time);
+          r.y = fbm(uv + 1.0 * q + vec2(8.3, 2.8) + 0.126 * u_time);
+
+          float f = fbm(uv + r);
+
+          // Deep zinc palette with misty highlights
+          vec3 baseColor = vec3(0.03, 0.03, 0.05);
+          vec3 mistColor = vec3(0.18, 0.20, 0.25);
+          vec3 accentColor = vec3(0.30, 0.35, 0.45);
+
+          vec3 color = mix(baseColor, mistColor, f);
+          color = mix(color, accentColor, dot(q, r) * 0.5);
+
+          // Subtle mouse glow
+          float mouseGlow = smoothstep(0.35, 0.0, dist);
+          color += mouseGlow * 0.05 * vec3(0.6, 0.7, 1.0);
+
+          // Post-processing with slight translucency so the blurred VIP menu shows beneath
+          color = pow(color, vec3(1.1)) * 1.4;
+          float alpha = clamp(0.68 + f * 0.28, 0.68, 0.94);
+          gl_FragColor = vec4(color, alpha);
+      }
+    `
+
+    const compileShader = (type: number, source: string) => {
+      const shader = gl.createShader(type)
+      if (!shader) return null
+      gl.shaderSource(shader, source)
+      gl.compileShader(shader)
+      return shader
+    }
+
+    const vs = compileShader(gl.VERTEX_SHADER, vsSource)
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSource)
+    const program = gl.createProgram()
+    if (!vs || !fs || !program) return
+
+    gl.attachShader(program, vs)
+    gl.attachShader(program, fs)
+    gl.linkProgram(program)
+    gl.useProgram(program)
+
+    const vertices = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1])
+    const buffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW)
+
+    const posAttrib = gl.getAttribLocation(program, 'position')
+    gl.enableVertexAttribArray(posAttrib)
+    gl.vertexAttribPointer(posAttrib, 2, gl.FLOAT, false, 0, 0)
+
+    const timeLoc = gl.getUniformLocation(program, 'u_time')
+    const resLoc = gl.getUniformLocation(program, 'u_resolution')
+    const mouseLoc = gl.getUniformLocation(program, 'u_mouse')
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    const syncSize = () => {
+      const w = Math.max(1, Math.floor(container.clientWidth * dpr))
+      const h = Math.max(1, Math.floor(container.clientHeight * dpr))
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+        gl.viewport(0, 0, w, h)
+      }
+    }
+    syncSize()
+
+    const mouse = { x: canvas.width * 0.5, y: canvas.height * 0.5 }
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect()
+      mouse.x = (e.clientX - rect.left) * dpr
+      mouse.y = (rect.bottom - e.clientY) * dpr
+    }
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
+
+    const resizeObs =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSize) : null
+    resizeObs?.observe(container)
+
+    const reducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let inView = true
+    let animationFrameId = 0
+
+    const drawFrame = (timeMs: number) => {
+      syncSize()
+      gl.uniform1f(timeLoc, timeMs * 0.001)
+      gl.uniform2f(resLoc, canvas.width, canvas.height)
+      gl.uniform2f(mouseLoc, mouse.x, mouse.y)
+      gl.drawArrays(gl.TRIANGLES, 0, 6)
+    }
+
+    const render = (timeMs: number) => {
+      if (!inView || reducedMotion) return
+      drawFrame(timeMs)
+      animationFrameId = requestAnimationFrame(render)
+    }
+
+    const intObs =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry.isIntersecting
+              if (inView && !reducedMotion && !animationFrameId) {
+                animationFrameId = requestAnimationFrame(render)
+              } else if (!inView && animationFrameId) {
+                cancelAnimationFrame(animationFrameId)
+                animationFrameId = 0
+              }
+            },
+            { threshold: 0.05 }
+          )
+        : null
+    intObs?.observe(container)
+
+    if (reducedMotion) {
+      drawFrame(1200)
+    } else {
+      animationFrameId = requestAnimationFrame(render)
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      resizeObs?.disconnect()
+      intObs?.disconnect()
+      if (animationFrameId) cancelAnimationFrame(animationFrameId)
+      gl.deleteBuffer(buffer)
+      gl.deleteProgram(program)
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+    }
   }, [])
 
   return (
-    <div
-      ref={containerRef}
-      className={`absolute inset-0 z-10 overflow-hidden select-none ${
-        inView ? '' : 'vip-fog-paused'
-      }`}
-    >
-      {/* Hidden SVG fractal noise filter for organic cloud wisps */}
-      <svg className="absolute w-0 h-0 pointer-events-none" aria-hidden="true">
-        <defs>
-          <filter id="vip-fog-noise-a" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.012 0.022"
-              numOctaves="4"
-              seed="7"
-              result="noise"
-            />
-            <feColorMatrix
-              type="matrix"
-              values="0 0 0 0 0.72
-                      0 0 0 0 0.78
-                      0 0 0 0 0.76
-                      0 0 0 0.52 -0.14"
-            />
-          </filter>
-          <filter id="vip-fog-noise-b" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.008 0.015"
-              numOctaves="3"
-              seed="21"
-              result="noise"
-            />
-            <feColorMatrix
-              type="matrix"
-              values="0 0 0 0 0.06
-                      0 0 0 0 0.72
-                      0 0 0 0 0.50
-                      0 0 0 0.30 -0.10"
-            />
-          </filter>
-        </defs>
-      </svg>
-
-      {/* Base atmospheric veil */}
-      <div className="absolute inset-0 bg-[#08080c]/55 backdrop-blur-[3px]" />
-
-      {/* Layer 1: Seamless drifting mist bank (left) */}
-      <div
-        className="vip-fog-layer-a absolute inset-y-0 left-0 w-[200%] flex pointer-events-none opacity-80"
-        aria-hidden="true"
-      >
-        <div
-          className="w-1/2 h-full"
-          style={{
-            background:
-              'radial-gradient(ellipse 48% 58% at 22% 45%, rgba(212,220,224,0.22), transparent 72%), radial-gradient(ellipse 44% 52% at 72% 58%, rgba(161,172,178,0.18), transparent 70%)',
-            filter: 'url(#vip-fog-noise-a)',
-          }}
-        />
-        <div
-          className="w-1/2 h-full"
-          style={{
-            background:
-              'radial-gradient(ellipse 48% 58% at 22% 45%, rgba(212,220,224,0.22), transparent 72%), radial-gradient(ellipse 44% 52% at 72% 58%, rgba(161,172,178,0.18), transparent 70%)',
-            filter: 'url(#vip-fog-noise-a)',
-          }}
-        />
-      </div>
-
-      {/* Layer 2: Counter-drifting deeper emerald-tinted mist (right) */}
-      <div
-        className="vip-fog-layer-b absolute inset-y-0 left-0 w-[200%] flex pointer-events-none opacity-75"
-        aria-hidden="true"
-      >
-        <div
-          className="w-1/2 h-full"
-          style={{
-            background:
-              'radial-gradient(ellipse 52% 60% at 35% 60%, rgba(16,185,129,0.16), transparent 74%), radial-gradient(ellipse 46% 54% at 80% 35%, rgba(228,228,231,0.15), transparent 72%)',
-            filter: 'url(#vip-fog-noise-b)',
-          }}
-        />
-        <div
-          className="w-1/2 h-full"
-          style={{
-            background:
-              'radial-gradient(ellipse 52% 60% at 35% 60%, rgba(16,185,129,0.16), transparent 74%), radial-gradient(ellipse 46% 54% at 80% 35%, rgba(228,228,231,0.15), transparent 72%)',
-            filter: 'url(#vip-fog-noise-b)',
-          }}
-        />
-      </div>
-
-      {/* Layer 3: Soft volumetric swell for depth */}
-      <div
-        className="vip-fog-layer-c absolute -inset-6 pointer-events-none"
-        aria-hidden="true"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 48% at 50% 52%, rgba(244,244,245,0.10), rgba(8,8,12,0.42) 68%, rgba(8,8,12,0.85) 100%)',
-        }}
+    <div ref={containerRef} className="absolute inset-0 z-10 overflow-hidden select-none">
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none backdrop-blur-[2px]"
+        style={{ background: 'rgba(9, 9, 11, 0.65)' }}
       />
 
-      {/* Edge vignette so fog dissolves cleanly into the card border */}
+      {/* Edge vignette so mist blends smoothly into the card border */}
       <div
         className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
         style={{
-          boxShadow: 'inset 0 0 48px 18px rgba(8, 8, 12, 0.85)',
+          boxShadow: 'inset 0 0 42px 14px rgba(8, 8, 12, 0.85)',
         }}
       />
 
