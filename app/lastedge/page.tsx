@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { VipFogOverlay } from '../components/VipFogOverlay'
 
 interface UptimeService {
   name: string
@@ -960,19 +961,7 @@ export default function LastEdgePage() {
             </div>
 
             {/* Fog overlay when VIP signals are not available yet */}
-            {!VIP_SIGNALS_ENABLED && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-b from-[#08080c]/75 via-[#08080c]/85 to-[#08080c]/90 backdrop-blur-md">
-                <span className="mb-3 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-700/80 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300">
-                  Locked · Validation Pending
-                </span>
-                <p className="text-base sm:text-lg font-mono font-medium text-white max-w-md">
-                  The VIP Signals channel is not available yet...
-                </p>
-                <p className="mt-2 text-xs text-zinc-400 max-w-md">
-                  Access stays closed until at least one strategy passes Six Pillars v2 validation.
-                </p>
-              </div>
-            )}
+            {!VIP_SIGNALS_ENABLED && <VipFogOverlay />}
           </div>
         </section>
 
