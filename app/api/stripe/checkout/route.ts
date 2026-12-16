@@ -8,8 +8,20 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  let requestedPlan: string = 'monthly'
+  try {
+    const body = await req.json()
+    if (body && typeof body.plan === 'string' && body.plan.toLowerCase() === 'annual') {
+      requestedPlan = 'annual'
+    }
+  } catch {
+    // Empty or non-JSON body defaults to monthly plan
+  }
+
   const secretKey = process.env.STRIPE_SECRET_KEY?.trim()
-  const priceId = process.env.STRIPE_PRICE_ID?.trim()
+  const monthlyPriceId = process.env.STRIPE_PRICE_ID?.trim() || 'price_1Un20TD6z58vFZynoBBwMbvl'
+  const annualPriceId = process.env.STRIPE_ANNUAL_PRICE_ID?.trim() || 'price_1UnJHKD6z58vFZynLURpixAQ'
+  const priceId = requestedPlan === 'annual' ? annualPriceId : monthlyPriceId
   if (!secretKey || !priceId) {
     return NextResponse.json(
       { ok: false, error: 'Stripe is not configured on the server.' },

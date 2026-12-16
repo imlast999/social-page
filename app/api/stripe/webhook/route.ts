@@ -83,6 +83,26 @@ export async function POST(req: NextRequest) {
 
   const meta = (obj.metadata as Record<string, string> | undefined) || {}
   let tgUserId = meta.telegram_user_id
+  const nowSec = Math.floor(Date.now() / 1000)
+  const periodEnd = typeof obj.current_period_end === 'number' ? obj.current_period_end : 0
+
+  // Keep user if their paid period (e.g. annual 200 EUR/yr) has not expired yet
+  if (status === 'canceled' && periodEnd > nowSec) {
+    return NextResponse.json({ ok: true, note: 'Paid period still active until current_period_end' })
+  }
+
+  if (typeof obj.customer === 'string' && obj.customer.startsWith('cus_')) {
+    const subsRes = await fetch(
+      `https://api.stripe.com/v1/subscriptions?customer=${encodeURIComponent(obj.customer)}&status=active&limit=5`,
+      { headers: { Authorization: `Bearer ${secretKey}` }, cache: 'no-store' }
+    )
+    if (subsRes.ok) {
+      const subsData = await subsRes.json()
+      if (Array.isArray(subsData?.data) && subsData.data.length > 0) {
+        return NextResponse.json({ ok: true, note: 'Customer still has another active subscription' })
+      }
+    }
+  }
 
   if (!tgUserId && typeof obj.customer === 'string' && obj.customer.startsWith('cus_')) {
     const custRes = await fetch(

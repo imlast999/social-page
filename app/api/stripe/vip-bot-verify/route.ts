@@ -104,11 +104,23 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // 3. Bind telegram_user_id to Stripe Subscription and Customer for auto-kick on cancel
+    // 3. Classify plan (monthly vs annual) & bind telegram_user_id to Stripe Subscription and Customer
+    const firstItem = Array.isArray(sub?.items?.data) ? sub.items.data[0] : null
+    const priceObj = firstItem?.price || {}
+    const priceId = String(priceObj.id || '')
+    const interval = String(priceObj?.recurring?.interval || 'month').toLowerCase()
+    const annualPriceId = (process.env.STRIPE_ANNUAL_PRICE_ID || 'price_1UnJHKD6z58vFZynLURpixAQ').trim()
+    const plan = interval === 'year' || (annualPriceId && priceId === annualPriceId) ? 'annual' : 'monthly'
+    const periodEnd = sub.current_period_end ?? firstItem?.current_period_end ?? null
+
     const metaParams = new URLSearchParams({
       'metadata[telegram_user_id]': tgUserId,
       'metadata[vip_redeemed]': 'true',
       'metadata[vip_redeemed_at]': new Date().toISOString(),
+      'metadata[vip_plan]': plan,
+      'metadata[vip_interval]': interval,
+      ...(priceId ? { 'metadata[vip_price_id]': priceId } : {}),
+      ...(periodEnd ? { 'metadata[vip_current_period_end]': String(periodEnd) } : {}),
     })
     await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(subId)}`, {
       method: 'POST',
@@ -133,7 +145,13 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    return NextResponse.json({ ok: true, invite_link: inviteLink })
+    return NextResponse.json({
+      ok: true,
+      invite_link: inviteLink,
+      plan,
+      interval,
+      current_period_end: periodEnd,
+    })
   } catch {
     return NextResponse.json(
       { ok: false, error: 'Server error verifying VIP subscription.' },
