@@ -237,13 +237,18 @@ export default function LastEdgePage() {
   const [uptime, setUptime] = useState<UptimeResponse | null>(null)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
+  const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('monthly')
 
   const handleVipCheckout = async () => {
     if (!VIP_SIGNALS_ENABLED || checkoutLoading) return
     setCheckoutLoading(true)
     setCheckoutError(null)
     try {
-      const res = await fetch('/api/stripe/checkout', { method: 'POST' })
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: selectedPlan }),
+      })
       const data = await res.json()
       if (res.ok && data?.url) {
         window.location.href = data.url
@@ -912,11 +917,50 @@ export default function LastEdgePage() {
                     delivered directly to a private Telegram channel.
                   </p>
                 </div>
-                <div className="text-left sm:text-right">
-                  <p className="font-mono text-2xl font-semibold text-white">Stripe</p>
-                  <p className="font-mono text-[11px] text-zinc-400">
-                    1-time personal invite link per checkout
-                  </p>
+                <div className="text-left sm:text-right space-y-2">
+                  <div
+                    className="inline-flex items-center p-1 rounded-xl bg-zinc-900 border border-zinc-800"
+                    role="group"
+                    aria-label="Billing interval"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPlan('monthly')}
+                      aria-pressed={selectedPlan === 'monthly'}
+                      className={
+                        selectedPlan === 'monthly'
+                          ? 'px-3 py-1 rounded-lg bg-zinc-800 text-white font-mono text-[11px] font-semibold cursor-pointer'
+                          : 'px-3 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 font-mono text-[11px] cursor-pointer'
+                      }
+                    >
+                      Monthly
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPlan('annual')}
+                      aria-pressed={selectedPlan === 'annual'}
+                      className={
+                        selectedPlan === 'annual'
+                          ? 'px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-semibold cursor-pointer'
+                          : 'px-3 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 font-mono text-[11px] cursor-pointer'
+                      }
+                    >
+                      Annual · -17%
+                    </button>
+                  </div>
+                  <div>
+                    <p className="font-mono text-2xl font-semibold text-white">
+                      {selectedPlan === 'annual' ? '200 €/año' : '19,99 €/mes'}
+                    </p>
+                    <p className="font-mono text-[11px] text-emerald-400/90">
+                      {selectedPlan === 'annual'
+                        ? 'Ahorras 17% (39,88 €/año menos frente a pagar mes a mes)'
+                        : 'O 200 €/año con 17% de descuento'}
+                    </p>
+                    <p className="font-mono text-[11px] text-zinc-400 mt-0.5">
+                      1-time personal invite link per checkout
+                    </p>
+                  </div>
                 </div>
               </div>
 

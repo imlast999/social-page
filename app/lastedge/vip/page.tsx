@@ -7,16 +7,12 @@ import { useSearchParams } from 'next/navigation'
 function VipInviteContent() {
   const searchParams = useSearchParams()
   const sessionId = searchParams.get('session_id')
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(sessionId ? 'loading' : 'error')
   const [botUrl, setBotUrl] = useState<string | null>(null)
-  const [errorMsg, setErrorMsg] = useState<string>('')
+  const [errorMsg, setErrorMsg] = useState<string>(sessionId ? '' : 'Missing Stripe checkout session ID.')
 
   useEffect(() => {
-    if (!sessionId) {
-      setStatus('error')
-      setErrorMsg('Missing Stripe checkout session ID.')
-      return
-    }
+    if (!sessionId) return
     let cancelled = false
     const verifyAndFetchLink = async () => {
       try {
