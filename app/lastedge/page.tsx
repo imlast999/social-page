@@ -904,7 +904,7 @@ export default function LastEdgePage() {
               }
               aria-hidden={!VIP_SIGNALS_ENABLED}
             >
-              <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-4">
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] text-emerald-300">
                     SINGLE-USE TELEGRAM INVITE · STRIPE CHECKOUT
@@ -917,7 +917,7 @@ export default function LastEdgePage() {
                     delivered directly to a private Telegram channel.
                   </p>
                 </div>
-                <div className="text-left sm:text-right space-y-2">
+                <div className="text-left space-y-2.5 pt-1">
                   <div
                     className="inline-flex items-center p-1 rounded-xl bg-zinc-900 border border-zinc-800"
                     role="group"
@@ -950,12 +950,12 @@ export default function LastEdgePage() {
                   </div>
                   <div>
                     <p className="font-mono text-2xl font-semibold text-white">
-                      {selectedPlan === 'annual' ? '200 €/año' : '19,99 €/mes'}
+                      {selectedPlan === 'annual' ? '€200/yr' : '€19.99/mo'}
                     </p>
                     <p className="font-mono text-[11px] text-emerald-400/90">
                       {selectedPlan === 'annual'
-                        ? 'Ahorras 17% (39,88 €/año menos frente a pagar mes a mes)'
-                        : 'O 200 €/año con 17% de descuento'}
+                        ? 'Save 17% (€39.88/yr less compared to paying monthly)'
+                        : 'Or €200/yr with 17% discount'}
                     </p>
                     <p className="font-mono text-[11px] text-zinc-400 mt-0.5">
                       1-time personal invite link per checkout
