@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { VipFogOverlay } from '../components/VipFogOverlay'
+import { VipPricingCard } from '../components/VipPricingCard'
 
 interface UptimeService {
   name: string
@@ -235,19 +236,18 @@ const VIP_SIGNALS_ENABLED = process.env.NEXT_PUBLIC_VIP_SIGNALS_ENABLED === 'tru
 export default function LastEdgePage() {
   const [activeStep, setActiveStep] = useState(0)
   const [uptime, setUptime] = useState<UptimeResponse | null>(null)
-  const [checkoutLoading, setCheckoutLoading] = useState(false)
+  const [checkoutLoadingPlan, setCheckoutLoadingPlan] = useState<'monthly' | 'annual' | null>(null)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
-  const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('monthly')
 
-  const handleVipCheckout = async () => {
-    if (!VIP_SIGNALS_ENABLED || checkoutLoading) return
-    setCheckoutLoading(true)
+  const handleVipCheckout = async (plan: 'monthly' | 'annual') => {
+    if (!VIP_SIGNALS_ENABLED || checkoutLoadingPlan !== null) return
+    setCheckoutLoadingPlan(plan)
     setCheckoutError(null)
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: selectedPlan }),
+        body: JSON.stringify({ plan }),
       })
       const data = await res.json()
       if (res.ok && data?.url) {
@@ -258,7 +258,7 @@ export default function LastEdgePage() {
     } catch {
       setCheckoutError('Network error starting checkout.')
     } finally {
-      setCheckoutLoading(false)
+      setCheckoutLoadingPlan(null)
     }
   }
 
@@ -899,109 +899,17 @@ export default function LastEdgePage() {
             <div
               className={
                 VIP_SIGNALS_ENABLED
-                  ? 'p-6 sm:p-8 space-y-6'
-                  : 'p-6 sm:p-8 space-y-6 blur-[6px] opacity-40 pointer-events-none select-none'
+                  ? 'p-6 sm:p-8'
+                  : 'p-6 sm:p-8 blur-[6px] opacity-40 pointer-events-none select-none'
               }
               aria-hidden={!VIP_SIGNALS_ENABLED}
             >
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] text-emerald-300">
-                    SINGLE-USE TELEGRAM INVITE · STRIPE CHECKOUT
-                  </span>
-                  <h3 className="text-xl font-semibold text-white">
-                    LastEdge Private Signals Access
-                  </h3>
-                  <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
-                    Automated real-time signal alerts from Six Pillars v2 validated strategies,
-                    delivered directly to a private Telegram channel.
-                  </p>
-                </div>
-                <div className="text-left space-y-2.5 pt-1">
-                  <div
-                    className="inline-flex items-center p-1 rounded-xl bg-zinc-900 border border-zinc-800"
-                    role="group"
-                    aria-label="Billing interval"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPlan('monthly')}
-                      aria-pressed={selectedPlan === 'monthly'}
-                      className={
-                        selectedPlan === 'monthly'
-                          ? 'px-3 py-1 rounded-lg bg-zinc-800 text-white font-mono text-[11px] font-semibold cursor-pointer'
-                          : 'px-3 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 font-mono text-[11px] cursor-pointer'
-                      }
-                    >
-                      Monthly
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPlan('annual')}
-                      aria-pressed={selectedPlan === 'annual'}
-                      className={
-                        selectedPlan === 'annual'
-                          ? 'px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-semibold cursor-pointer'
-                          : 'px-3 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 font-mono text-[11px] cursor-pointer'
-                      }
-                    >
-                      Annual · -17%
-                    </button>
-                  </div>
-                  <div>
-                    <p className="font-mono text-2xl font-semibold text-white">
-                      {selectedPlan === 'annual' ? '€200/yr' : '€19.99/mo'}
-                    </p>
-                    <p className="font-mono text-[11px] text-emerald-400/90">
-                      {selectedPlan === 'annual'
-                        ? 'Save 17% (€39.88/yr less compared to paying monthly)'
-                        : 'Or €200/yr with 17% discount'}
-                    </p>
-                    <p className="font-mono text-[11px] text-zinc-400 mt-0.5">
-                      1-time personal invite link per checkout
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-zinc-300">
-                <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 space-y-1">
-                  <p className="font-mono text-[11px] text-emerald-400">01 · VALIDATED ONLY</p>
-                  <p className="text-zinc-400">
-                    Only strategies that pass Six Pillars v2 + locked hold-out.
-                  </p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 space-y-1">
-                  <p className="font-mono text-[11px] text-emerald-400">02 · INSTANT LINK</p>
-                  <p className="text-zinc-400">
-                    Unique single-use Telegram invite generated automatically after payment.
-                  </p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 space-y-1">
-                  <p className="font-mono text-[11px] text-emerald-400">03 · TRANSPARENT</p>
-                  <p className="text-zinc-400">
-                    Entry, SL, TP, risk sizing, and full audit trail per trade.
-                  </p>
-                </div>
-              </div>
-
-              {checkoutError && (
-                <p className="font-mono text-xs text-red-400">{checkoutError}</p>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/80">
-                <span className="font-mono text-[11px] text-zinc-400">
-                  Powered by Stripe · Single-use link bound to checkout session
-                </span>
-                <button
-                  type="button"
-                  onClick={handleVipCheckout}
-                  disabled={!VIP_SIGNALS_ENABLED || checkoutLoading}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-zinc-950 font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  {checkoutLoading ? 'Redirecting to Stripe...' : 'Pay with Stripe & Get Link'}
-                </button>
-              </div>
+              <VipPricingCard
+                enabled={VIP_SIGNALS_ENABLED}
+                loadingPlan={checkoutLoadingPlan}
+                error={checkoutError}
+                onCheckout={handleVipCheckout}
+              />
             </div>
 
             {/* Fog overlay when VIP signals are not available yet */}
