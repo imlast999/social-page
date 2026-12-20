@@ -86,8 +86,9 @@ export async function POST(req: NextRequest) {
   const nowSec = Math.floor(Date.now() / 1000)
   const periodEnd = typeof obj.current_period_end === 'number' ? obj.current_period_end : 0
 
-  // Keep user if their paid period (e.g. annual 200 EUR/yr) has not expired yet
-  if (status === 'canceled' && periodEnd > nowSec) {
+  // Keep user on non-deleted updates if their paid period (e.g. annual 200 EUR/yr) has not expired yet;
+  // customer.subscription.deleted means the subscription has definitively ended now.
+  if (type !== 'customer.subscription.deleted' && status === 'canceled' && periodEnd > nowSec) {
     return NextResponse.json({ ok: true, note: 'Paid period still active until current_period_end' })
   }
 
