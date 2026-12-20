@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     'line_items[0][quantity]': '1',
     success_url: `${origin}/lastedge/vip?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/lastedge#vip-signals`,
-    allow_promotion_codes: 'true',
+    allow_promotion_codes: requestedPlan === 'monthly' ? 'true' : 'false',
     payment_method_collection: 'if_required',
   })
 
