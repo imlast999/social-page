@@ -127,10 +127,10 @@ const PIPELINE_STEPS = [
 const SIX_PILLAR_CARDS = [
   {
     id: '01',
-    name: 'Edge-Origin Pillar',
-    status: 'NAMED IN README',
+    name: 'Monte Carlo & Ruin',
+    status: '10,000 SIMULATIONS',
     summary:
-      'Explicitly named in the Six Pillars 2.1.0 suite. Verifies that a strategy has a documented, structural edge origin rather than accidental curve-fitting.',
+      'Equity-based Monte Carlo reshuffle & bootstrap testing for ruin (≤ −30%) and prop-firm daily/total drawdown breach probability.',
   },
   {
     id: '02',

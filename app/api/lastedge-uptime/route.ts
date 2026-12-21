@@ -144,13 +144,34 @@ function sanitizePayload(body: unknown): UptimeSnapshot | null {
   return { host, updated_at: updatedAt, services }
 }
 
-export async function GET() {
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://imlast999.github.io',
+  'https://imlast999.is-a.dev',
+])
+
+function corsHeaders(req: NextRequest): Record<string, string> {
+  const origin = req.headers.get('origin') || ''
+  const headers: Record<string, string> = { 'Cache-Control': 'no-store, max-age=0' }
+  if (ALLOWED_CORS_ORIGINS.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin
+    headers['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
+    headers['Vary'] = 'Origin'
+  }
+  return headers
+}
+
+export async function OPTIONS(req: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: corsHeaders(req) })
+}
+
+export async function GET(req: NextRequest) {
+  const headers = corsHeaders(req)
   try {
     const { snapshot, store } = await loadSnapshot()
     if (!snapshot) {
       return NextResponse.json(
         { ok: true, configured: store !== 'memory', stale: true, snapshot: null },
-        { status: 200, headers: { 'Cache-Control': 'no-store, max-age=0' } },
+        { status: 200, headers },
       )
     }
     const ageMs = Math.max(0, Date.now() - Date.parse(snapshot.updated_at))
@@ -162,12 +183,12 @@ export async function GET() {
         age_seconds: Math.floor(ageMs / 1000),
         snapshot,
       },
-      { status: 200, headers: { 'Cache-Control': 'no-store, max-age=0' } },
+      { status: 200, headers },
     )
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : 'Telemetry read failed' },
-      { status: 500, headers: { 'Cache-Control': 'no-store, max-age=0' } },
+      { status: 500, headers },
     )
   }
 }
