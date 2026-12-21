@@ -42,16 +42,16 @@ function formatDuration(totalSeconds: number | null | undefined): string {
 }
 
 const LASTEDGE_STATUS = {
-  asOf: '11 December 2026',
-  incubationStart: '2026-11-18',
-  incubationPairs: 'H-023 (BTC) + H-026 (gold)',
-  incubationAccount: 'Just2Trade demo account (J2T stack)',
+  asOf: '21 December 2026',
+  incubationStart: '2026-12-13',
+  incubationPairs: 'H-058 (XAUUSD) + H-059 (BTCEUR/BTCUSD) + H-066 (EURUSD)',
+  incubationAccount: 'FX Live Capital demo account (60–120 day forward test)',
   validatedStrategies: 0,
   realMoney: 'None anywhere',
-  ctraderState: 'Connector complete & tested offline; app registration and demo account pending',
-  linuxBootState: 'MT5 under Wine 11 + RPyC bridge on Debian 13 (headless); boot persistence via entrypoint.sh still needs a one-time root install by co-dev',
+  ctraderState: 'Connector complete & tested offline; Open API app registration submitted (awaiting approval), demo account pending',
+  linuxBootState: 'MT5 under Wine 11 + RPyC bridge on Debian 13 (headless); entrypoint.sh installed & tested, host container restart policy pending',
   mobileAppPackage: 'com.lastedge.app',
-  mobileAppVersion: 'v1.1.297',
+  mobileAppVersion: 'v1.1.115 (Play Store build 346, HTTPS enforced & R8 enabled)',
   challengeState: 'Paused until at least one strategy per pair passes validation',
 } as const
 
@@ -200,7 +200,7 @@ const PLATFORM_ROWS = [
 const FAQ_ITEMS = [
   {
     q: 'Is LastEdge trading real money?',
-    a: 'No. There is no real-money trading anywhere. H-023 (BTC) and H-026 (gold) run only as a pre-registered demo incubation on a Just2Trade demo account.',
+    a: 'No. There is no real-money trading anywhere. H-058 (gold), H-059 (BTC), and H-066 (EURUSD) run only as a demo forward-test incubation on an FX Live Capital demo account.',
   },
   {
     q: 'Has any strategy passed validation?',
@@ -358,7 +358,7 @@ export default function LastEdgePage() {
                 <span>lastedge --status</span>
               </div>
               <div className="text-zinc-400">
-                demo: H-023 BTC + H-026 XAU · validated strategies: 0 · real money: none
+                demo: H-058 XAU + H-059 BTC + H-066 EUR · validated strategies: 0 · real money: none
               </div>
               <div className="text-zinc-400">
                 vps uptime:{' '}
